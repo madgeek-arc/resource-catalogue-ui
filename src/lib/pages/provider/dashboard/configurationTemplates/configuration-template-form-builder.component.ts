@@ -164,6 +164,8 @@ export class ConfigurationTemplateFormBuilderComponent implements OnInit {
       this.notify('Description is required. Open "General settings" to set it.');
       return;
     }
+    // the backend reads the instance under the name of the model's single section, so users cannot rename it
+    if (data.sections?.length === 1) data.sections[0].name = 'configurationTemplateInstance';
     this.assignFieldNames(data);
 
     const nameError = this.findFieldNameError(data);
