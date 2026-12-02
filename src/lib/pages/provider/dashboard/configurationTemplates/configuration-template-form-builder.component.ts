@@ -86,8 +86,10 @@ export class ConfigurationTemplateFormBuilderComponent implements OnInit {
   // The field name is the key of the value in the saved instance. The builder names new fields after their
   // numeric id, so give those a name derived from the label. Names already assigned (name != id) are kept,
   // otherwise renaming a label would change the key of data that is already stored.
+  private static readonly RESERVED_FIELD_NAMES = ['id', 'resourceId', 'configurationTemplateId', 'nodePID', 'catalogueId'];
+
   private assignFieldNames(model: any) {
-    const reserved = ['id', 'resourceId', 'configurationTemplateId', 'nodePID', 'description', 'catalogueId'];
+    const reserved = ConfigurationTemplateFormBuilderComponent.RESERVED_FIELD_NAMES;
     const fields: any[] = [];
     const renamed: { [fieldId: string]: string } = {};
     const used = new Set<string>(reserved);
@@ -129,6 +131,28 @@ export class ConfigurationTemplateFormBuilderComponent implements OnInit {
     fields.forEach(syncDependsOn);
   }
 
+  // mirrors the backend validation so that the user is told what to fix instead of only the server logs
+  private findFieldNameError(model: any): string | null {
+    const reserved = ConfigurationTemplateFormBuilderComponent.RESERVED_FIELD_NAMES;
+    const seen = new Set<string>();
+    let error: string | null = null;
+    const visit = (section: any) => {
+      (section.fields ?? []).forEach((f: any) => {
+        if (error) return;
+        const name = f.name ?? f.id;
+        if (reserved.includes(name)) {
+          error = `Field name '${name}' is reserved and cannot be used. Reserved names: ${reserved.join(', ')}.`;
+        } else if (seen.has(name)) {
+          error = `Field name '${name}' is used more than once. Field names must be unique across all sections and subsections.`;
+        }
+        seen.add(name);
+      });
+      (section.subSections ?? []).forEach(visit);
+    };
+    (model.sections ?? []).forEach(visit);
+    return error;
+  }
+
   saveMethod(data: any) {
     if (this.isSaving) return; //prevent double saves
 
@@ -141,6 +165,12 @@ export class ConfigurationTemplateFormBuilderComponent implements OnInit {
       return;
     }
     this.assignFieldNames(data);
+
+    const nameError = this.findFieldNameError(data);
+    if (nameError) {
+      this.notify(nameError);
+      return;
+    }
 
     this.isSaving = true;
 
@@ -155,7 +185,8 @@ export class ConfigurationTemplateFormBuilderComponent implements OnInit {
           this.router.navigate([`/guidelines/${this.guidelineId}/configuration-templates-management`]);
         },
         error: (err) => {
-          console.log('Failed:', err.error.detail);
+          console.log('Failed:', err.error?.detail);
+          this.notify(err.error?.detail || err.error?.message || 'Saving the configuration template failed.');
           this.isSaving = false;
         }
       });
