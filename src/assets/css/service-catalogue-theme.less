@@ -622,6 +622,31 @@ app-compare-surveys {
   }
 }
 
+// Only the fields keep the gray background, as a rounded panel next to the white sidebar and section description.
+// The submodule sets these inline, hence the !important
+app-survey:not(.configuration-template-card) {
+  app-chapter > div {
+    min-height: 0 !important;
+    background: var(--fb-surface, @white) !important;
+  }
+
+  // Sidebar and fields row, takes over the minimum height so that the gray reaches the bottom of short forms
+  div:has(> div > div > .uk-tab-left) {
+    min-height: 325px;
+  }
+
+  // Sidebar
+  div:has(> div > .uk-tab-left) {
+    border-right: none !important;
+
+    // Fields
+    + div {
+      background: var(--fb-bg, @neutral-bg);
+      border-radius: @card-radius;
+    }
+  }
+}
+
 // Configuration template instances: several surveys share the page, so each one is a bordered card
 // with its subsections as tabs on top. The submodule sets the sidebar layout inline, hence the !important.
 app-survey.configuration-template-card {
