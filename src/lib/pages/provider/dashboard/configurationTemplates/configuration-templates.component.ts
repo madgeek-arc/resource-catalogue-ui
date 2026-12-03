@@ -13,6 +13,7 @@ import {FormGroup} from "@angular/forms";
 import { forkJoin, of } from 'rxjs';
 import {catchError, switchMap, map, finalize} from 'rxjs/operators';
 import {ServiceExtensionsService} from "../../../../services/service-extensions.service";
+import UIkit from 'uikit';
 import {pidHandler} from "../../../../shared/pid-handler/pid-handler.service";
 
 @Component({
@@ -127,7 +128,7 @@ export class ConfigurationTemplatesComponent implements OnInit {
                         nodePID: this.config.getProperty('nodePidFixed') ? this.config.getProperty('nodePid') : null
                       };
                       this.systemFieldsByTemplateId[templateId] = fixed;
-                      this.answersByTemplateId[templateId] = this.buildAnswer(model, instance?.id ? instance : fixed);
+                      this.answersByTemplateId[templateId] = this.buildAnswer(model, instance?.id ? (instance.payload ?? {}) : fixed);
                       if (instance?.id) {
                         this.payloadAnswer = this.answersByTemplateId[templateId];
                       }
@@ -186,8 +187,8 @@ export class ConfigurationTemplatesComponent implements OnInit {
     return model;
   }
 
-  // Instances are stored flat. Sections/subsections only group fields in the UI, and the form has one
-  // form group per top-level section, so the flat instance is offered to every section group
+  // The user's fields are stored under the instance's 'payload'. Sections/subsections only group fields in the UI, and
+  // the form has one form group per top-level section, so the payload is offered to every section group
   // (patchValue ignores keys a group has no control for).
   buildAnswer(model: Model, instance: any): any {
     const answer = {};
@@ -213,9 +214,9 @@ export class ConfigurationTemplatesComponent implements OnInit {
           configurationTemplateId: savedInstance.configurationTemplateId,
           nodePID: savedInstance.nodePID
         };
-        // patch every section group because the id is now generated
+        // patch every section group with the saved user fields
         for (const sectionName of Object.keys(myFormGroup.controls)) {
-          myFormGroup.controls[sectionName].patchValue(savedInstance); // not get(): a section name may contain dots
+          myFormGroup.controls[sectionName].patchValue(savedInstance.payload ?? {}); // not get(): a section name may contain dots
         }
         this.saveMessageMap[templateId] = isUpdate ? 'Updated successfully!' : 'Saved successfully!';
         setTimeout(() => this.saveMessageMap[templateId] = '', 5000);
@@ -224,6 +225,30 @@ export class ConfigurationTemplatesComponent implements OnInit {
         this.saveMessageMap[templateId] = (isUpdate ? 'Update failed. ' : 'Save failed. ') + (err.error?.detail ?? '');
         setTimeout(() => this.saveMessageMap[templateId] = '', 5000);
         console.error(`Failed to save template instance for ${templateId}`, err);
+      }
+    });
+  }
+
+  confirmDelete(templateId: string): void {
+    const instanceId = this.systemFieldsByTemplateId[templateId]?.id;
+    if (!instanceId) return;
+    UIkit.modal.confirm(
+      `You are about to delete the configuration template instance <strong>${instanceId}</strong>.<br><br>Are you sure?`
+    ).then(() => this.deleteInstance(templateId, instanceId), () => {});
+  }
+
+  deleteInstance(templateId: string, instanceId: string): void {
+    this.guidelinesService.deleteConfigurationTemplateInstance(instanceId).subscribe({
+      next: () => {
+        // reload so the template is shown again as an empty form
+        this.ngOnInitWorkaround();
+        this.saveMessageMap[templateId] = 'Deleted successfully!';
+        setTimeout(() => this.saveMessageMap[templateId] = '', 5000);
+      },
+      error: (err) => {
+        this.saveMessageMap[templateId] = 'Delete failed. ' + (err.error?.detail ?? '');
+        setTimeout(() => this.saveMessageMap[templateId] = '', 5000);
+        console.error(`Failed to delete template instance ${instanceId}`, err);
       }
     });
   }

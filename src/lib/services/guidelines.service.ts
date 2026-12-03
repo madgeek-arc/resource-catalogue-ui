@@ -155,6 +155,10 @@ export class GuidelinesService {
     return this.http[shouldPut ? 'put' : 'post'](this.base + `/configurationTemplateInstance`, payload, this.options);
   }
 
+  deleteConfigurationTemplateInstance(instanceId: string) {
+    return this.http.delete(this.base + `/configurationTemplateInstance/${instanceId}`, this.options);
+  }
+
   getInstancesByResourceId(resourceId: string) {
     return this.http.get<any>(this.base + `/configurationTemplateInstance/getAllByResourceId/${resourceId}`, this.options);
   }

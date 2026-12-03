@@ -62,6 +62,13 @@
                     <p class="uk-margin-bottom" [innerHTML]="formModels[template.id].notice"></p>
                   </div>
                   <div class="form-action-bar titleAndActionsBar uk-flex uk-flex-right justify-content-end">
+                    @if (systemFieldsByTemplateId[template.id]?.id) {
+                      <button class="uk-button uk-button-danger"
+                              type="button"
+                              (click)="confirmDelete(template.id)">
+                        Delete
+                      </button>
+                    }
                     <button class="uk-button uk-button-secondary uk-margin-left"
                             type="button"
                             (click)="survey.parentSubmit()">
