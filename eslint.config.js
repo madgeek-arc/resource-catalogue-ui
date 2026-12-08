@@ -13,7 +13,7 @@ module.exports = tseslint.config(
     processor: angular.processInlineTemplates,
     languageOptions: {
       parserOptions: {
-        project: ["./src/tsconfig.app.json", "./src/tsconfig.spec.json"],
+        project: ["./src/tsconfig.app.json"],
         tsconfigRootDir: __dirname,
       },
     },
