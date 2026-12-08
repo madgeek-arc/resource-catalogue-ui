@@ -127,23 +127,6 @@ export class TrainingResourceService {
 
   /** STATS **/
 
-  getVisitsForService(service: string, period?: string) {
-    let params = new HttpParams();
-    if (period) {
-      params = params.append('by', period);
-      return this.http.get(this.base + `/stats/trainingResource/visits/${service}`, {params});
-    }
-    return this.http.get(this.base + `/stats/trainingResource/visits/${service}`);
-  }
-
-  getAddToProjectForService(service: string, period?: string) {
-    let params = new HttpParams();
-    if (period) {
-      params = params.append('by', period);
-      return this.http.get(this.base + `/stats/trainingResource/addToProject/${service}`, {params});
-    }
-    return this.http.get(this.base + `/stats/trainingResource/addToProject/${service}`);
-  }
   /** STATS **/
 
   getProvidersNames(status?: string) {

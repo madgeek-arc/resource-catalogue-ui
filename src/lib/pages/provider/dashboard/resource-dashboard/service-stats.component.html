@@ -56,71 +56,19 @@
   <!--                </div>-->
 <!--              </div>-->
 
-@if (service) {
-  <div class="uk-grid">
-    <div class="uk-width-4-5"></div>
-    <div class="uk-width-1-5">
-      <select class="uk-select uk-width-3-5" title="Change the interval of the displayed statistics"
-        (change)="onPeriodChange($event)">
-        <option value="DAY">Daily</option>
-        <option value="WEEK">Weekly</option>
-        <option value="MONTH" selected>Monthly</option>
-        <option value="YEAR">Yearly</option>
-      </select>
-      <span class="uk-padding-small uk-padding-remove-vertical uk-padding-remove-right">report</span>
+@if (serviceUsageOptions) {
+  <div class="uk-card">
+    <div class="uk-card-body">
+      <highcharts-chart
+        [Highcharts]="Highcharts"
+        [options]="serviceUsageOptions"
+        style="width: 100%; height: auto; display: block;">
+      </highcharts-chart>
     </div>
   </div>
+} @else if (service) {
+  <div class="uk-text-muted">No usage statistics are available for this service.</div>
 }
-
-<div class="uk-grid uk-child-width-1-2@m uk-child-width-1-2@l">
-
-  @if (serviceAddsToProjectOptions && catalogueName==='EOSC') {
-    <div>
-      <div class="uk-card">
-        <div class="uk-card-body">
-          @if (serviceAddsToProjectOptions) {
-            <highcharts-chart [Highcharts]="Highcharts"
-              [options]="serviceAddsToProjectOptions"
-              style="width: 100%; height: auto; display: block;">
-            </highcharts-chart>
-          }
-        </div>
-      </div>
-    </div>
-  }
-
-  @if (serviceVisitsOptions) {
-    <div>
-      <div class="uk-card">
-        <div class="uk-card-body">
-          @if (serviceVisitsOptions) {
-            <highcharts-chart
-              [Highcharts]="Highcharts"
-              [options]="serviceVisitsOptions"
-              style="width: 100%; height: auto; display: block;">
-            </highcharts-chart>
-          }
-        </div>
-      </div>
-    </div>
-  }
-
-  <div class="uk-grid uk-margin-bottom">
-    <div class="uk-width-1-1">
-      <div style="width:100%">
-        @if (serviceMapOptions) {
-          <highcharts-chart
-            [Highcharts]="Highcharts"
-            [options]="serviceMapOptions"
-            [constructorType]="chartConstructor"
-            style="width: 100%; height: auto; display: block;">
-          </highcharts-chart>
-        }
-      </div>
-    </div>
-  </div>
-
-</div>
 
 </div>
 </div>

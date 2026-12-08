@@ -222,6 +222,14 @@ export class ResourceService {
 
   //TODO: enable when back transitions its API calls
 
+  getProviderUsage(provider: string) {
+    return this.http.get<any>(this.base + `/stats/provider/usage/${decodeURIComponent(provider)}`);
+  }
+
+  getServiceUsage(service: string) {
+    return this.http.get<{ [key: string]: number | string }>(this.base + `/stats/service/usage/${decodeURIComponent(service)}`);
+  }
+
   // getVisitsForService(service: string, period?: string) {
   //   let params = new HttpParams();
   //   if (period) {

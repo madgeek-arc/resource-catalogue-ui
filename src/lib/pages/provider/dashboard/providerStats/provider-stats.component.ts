@@ -1,25 +1,16 @@
 import {Component, OnInit} from '@angular/core';
 import {isNullOrUndefined} from '../../../../shared/tools';
-import {combineLatest, zip} from 'rxjs';
 import {AuthenticationService} from '../../../../services/authentication.service';
 import {ResourceService} from '../../../../services/resource.service';
 import {NavigationService} from '../../../../services/navigation.service';
 import {ActivatedRoute} from '@angular/router';
 import {ServiceProviderService} from '../../../../services/service-provider.service';
-import {ServiceBundle, Provider, ProviderBundle} from '../../../../domain/eic-model';
+import {Provider, ProviderBundle} from '../../../../domain/eic-model';
 import {map} from 'rxjs/operators';
-import {Paging} from '../../../../domain/paging';
+import {usageTotalsChart, viewsPerServiceChart, usageErrorMessage} from '../usage-charts';
 import {environment} from '../../../../../environments/environment';
 import {ConfigService} from '../../../../services/config.service';
 import * as Highcharts from 'highcharts';
-import MapModule from 'highcharts/modules/map';
-MapModule(Highcharts);
-
-declare let require: any;
-// const mapWorld = require('@highcharts/map-collection/custom/world.geo.json');
-const mapWorld = require('@highcharts/map-collection/custom/world.geo.json')
-declare let UIkit: any;
-
 
 @Component({
     selector: 'app-provider-stats',
@@ -37,21 +28,10 @@ export class ProviderStatsComponent implements OnInit {
   statisticPeriod: string;
   provider: Provider;
   providerBundle: ProviderBundle;
-  providerServices: Paging<ServiceBundle>;
-  providerServicesGroupedByPlace: any;
-  providerCoverage: string[];
   public errorMessage: string;
 
-  public EU: string[];
-  public WW: string[];
-
-  providerVisitsOptions: any = null;
-  providerFavouritesOptions: any = null;
-  providerAddsToProjectOptions: any = null;
-  providerOrdersOptions: any = null;
-  providerVisitationPercentageOptions: any = null;
-  providerMapOptions: any = null;
-  mapDistributionOfServicesOptions: any = null;
+  providerUsageOptions: any = null;
+  providerViewsPerServiceOptions: any = null;
   categoriesPerServiceForProvider: any = null;
   domainsPerServiceForProvider: any = null;
   targetUsersPerServiceForProvider: any = null;
@@ -59,11 +39,7 @@ export class ProviderStatsComponent implements OnInit {
   accessTypesPerServiceForProvider: any = null;
   orderTypesPerServiceForProvider: any = null;
 
-  selectedCountryName: string = null;
-  selectedCountryServices: any = null;
-  geographicalDistributionMap: any = null;
   Highcharts: typeof Highcharts = Highcharts;
-  chartConstructor = "mapChart";
 
   constructor(
     public authenticationService: AuthenticationService,
@@ -81,30 +57,16 @@ export class ProviderStatsComponent implements OnInit {
     this.providerId = this.route.parent.snapshot.paramMap.get('provider');
     this.catalogueId = this.route.parent.snapshot.paramMap.get('catalogueId');
     if (!isNullOrUndefined(this.providerId) && (this.providerId !== '')) {
-      zip(
-        this.resourceService.getEU(),
-        this.resourceService.getWW(),
-        this.providerService.getServiceProviderBundleById(this.providerId)
-        /*this.resourceService.getProvidersNames()*/
-      ).subscribe(suc => {
-        this.EU = <string[]>suc[0];
-        this.WW = <string[]>suc[1];
-        this.providerBundle = suc[2];
+      this.providerService.getServiceProviderBundleById(this.providerId).subscribe(bundle => {
+        this.providerBundle = bundle;
         this.getDataForProvider(this.statisticPeriod);
       });
     } else {
       this.providerService.getMyProviders().subscribe(
         res => {
           this.providerId = res[0].id;
-          zip(
-            this.resourceService.getEU(),
-            this.resourceService.getWW(),
-            this.providerService.getServiceProviderBundleById(this.providerId)
-            /*this.resourceService.getProvidersNames()*/
-          ).subscribe(suc => {
-            this.EU = <string[]>suc[0];
-            this.WW = <string[]>suc[1];
-            this.providerBundle = suc[2];
+          this.providerService.getServiceProviderBundleById(this.providerId).subscribe(bundle => {
+            this.providerBundle = bundle;
             this.getDataForProvider(this.statisticPeriod);
           });
         },
@@ -118,52 +80,16 @@ export class ProviderStatsComponent implements OnInit {
   getDataForProvider(period: string, dontGetServices?: boolean) {
 
     if (!dontGetServices) {
-      this.providerService.getServicesOfProvider(this.providerId, this.catalogueId, '0', '50', 'ASC', 'name', 'true')
-        .subscribe(res => {
-            this.providerServices = res;
-            // this.providerServicesGroupedByPlace = this.groupServicesOfProviderPerPlace(this.providerServices.results);
-            if (this.providerServicesGroupedByPlace) {
-              this.providerCoverage = Object.keys(this.providerServicesGroupedByPlace);
-
-              this.setCountriesForProvider(this.providerCoverage);
-            }
-          },
-          err => {
-            this.errorMessage = 'An error occurred while retrieving the services of this provider. ' + err.error;
-          }
-        );
-    }
-
-    //TODO: enable when back transitions its API calls
-
-    // this.resourceService.getVisitsForProvider(this.providerId, period).pipe(
-    //   map(data => {
-    //     // THESE 3 weird lines should be deleted when pgl makes everything ok :)
-    //     return Object.entries(data).map((d) => {
-    //       return [new Date(d[0]).getTime(), d[1]];
-    //     }).sort((l, r) => l[0] - r[0]);
-    //   })).subscribe(
-    //   data => this.setVisitsForProvider(data),
-    //   err => {
-    //     this.errorMessage = 'An error occurred while retrieving visits for this provider. ' + err.error;
-    //   }
-    // );
-
-    if (this.catalogueName === 'EOSC') {
-
-      // this.resourceService.getAddsToProjectForProvider(this.providerId, period).pipe(
-      //   map(data => {
-      //     // THESE 3 weird lines should be deleted when pgl makes everything ok :)
-      //     return Object.entries(data).map((d) => {
-      //       return [new Date(d[0]).getTime(), d[1]];
-      //     }).sort((l, r) => l[0] - r[0]);
-      //   })).subscribe(
-      //   data => this.setAddsToProjectOptions(data),
-      //   err => {
-      //     this.errorMessage = 'An error occurred while retrieving favourites for this provider. ' + err.error;
-      //   }
-      // );
-
+      this.resourceService.getProviderUsage(this.providerId).subscribe(
+        usage => {
+          const hasServices = !!usage?.services?.length;
+          this.providerUsageOptions = hasServices ? usageTotalsChart('Views of all services', usage.totals) : null;
+          this.providerViewsPerServiceOptions = hasServices ? viewsPerServiceChart(usage.services) : null;
+        },
+        err => {
+          this.errorMessage = usageErrorMessage('provider', err);
+        }
+      );
     }
 
     /* bar charts */
@@ -218,321 +144,11 @@ export class ProviderStatsComponent implements OnInit {
       }
     );
 
-    if (dontGetServices) {
-    } else {
-      this.resourceService.getVisitationPercentageForProvider(this.providerId).pipe(
-        map(data => {
-          // THESE 3 weird lines should be deleted when pgl makes everything ok :)
-          return Object.entries(data).map((d) => {
-            if (d[1] !== 'NaN') {
-              return {name: d[0], y: d[1]};
-            }
-          });
-        })).subscribe(
-        data => this.setVisitationsForProvider(data),
-        err => {
-          this.errorMessage = 'An error occurred while retrieving service visitation percentages for this provider. ' + err.error;
-        }
-      );
-    }
-
   }
 
   onPeriodChange(event) {
     this.statisticPeriod = event.target.value;
     this.getDataForProvider(this.statisticPeriod, true);
-  }
-
-/*  groupServicesOfProviderPerPlace(services: ServiceBundle[]) {
-    const ret = {};
-    if (this.providerServices && this.providerServices?.results?.length > 0) {
-      for (const service of services) {
-        if (service?.service?.geographicalAvailabilities) {
-          for (const place of service.service.geographicalAvailabilities) {
-            if (ret[place]) {
-              ret[place].push(this.providerServices);
-            } else {
-              ret[place] = [];
-            }
-          }
-        }
-      }
-    }
-    return ret;
-  }*/
-
-  setVisitsForProvider(data: any) {
-    if (data) {
-      this.providerVisitsOptions = {
-        chart: {
-          height: (3 / 4 * 100) + '%', // 3:4 ratio
-        },
-        title: {
-          text: 'Number of visits over time'
-        },
-        xAxis: {
-          type: 'datetime',
-          dateTimeLabelFormats: { // don't display the dummy year
-            month: '%e. %b',
-            year: '%b'
-          },
-          title: {
-            text: 'Date'
-          }
-        },
-        yAxis: {
-          title: {
-            text: 'Number of visits'
-          }
-        },
-        series: [{
-          name: 'Visits over time',
-          data: data
-        }],
-        credits: {
-          enabled: false
-        }
-      };
-    }
-  }
-
-  setAddsToProjectOptions(data: any) {
-    if (data) {
-      this.providerAddsToProjectOptions = {
-        chart: {
-          height: (3 / 4 * 100) + '%', // 3:4 ratio
-        },
-        title: {
-          text: 'Number of adds to project over time'
-        },
-        xAxis: {
-          type: 'datetime',
-          dateTimeLabelFormats: { // don't display the dummy year
-            month: '%e. %b',
-            year: '%b'
-          },
-          title: {
-            text: 'Date'
-          }
-        },
-        yAxis: {
-          title: {
-            text: 'Number of adds to project'
-          }
-        },
-        series: [{
-          name: 'Number of adds to project over time',
-          color: '#C72B28',
-          data: data
-        }],
-        credits: {
-          enabled: false
-        }
-      };
-    }
-  }
-
-  setOrdersOptions(data: any) {
-    if (data) {
-      this.providerOrdersOptions = {
-        chart: {
-          height: (3 / 4 * 100) + '%', // 3:4 ratio
-        },
-        title: {
-          text: 'Number of orders over time'
-        },
-        xAxis: {
-          type: 'datetime',
-          dateTimeLabelFormats: { // don't display the dummy year
-            month: '%e. %b',
-            year: '%b'
-          },
-          title: {
-            text: 'Date'
-          }
-        },
-        yAxis: {
-          title: {
-            text: 'Number of orders'
-          }
-        },
-        series: [{
-          name: 'Favourites orders time',
-          color: '#C72B28',
-          data: data
-        }],
-        credits: {
-          enabled: false
-        }
-      };
-    }
-  }
-
-  setVisitationsForProvider(data: any) {
-    if (data) {
-      this.providerVisitationPercentageOptions = {
-        chart: {
-          height: (3 / 4 * 100) + '%', // 3:4 ratio
-          plotBackgroundColor: null,
-          plotBorderWidth: null,
-          plotShadow: false,
-          type: 'pie'
-        },
-        title: {
-          text: ''
-        },
-        // xAxis: {
-        //     type: 'datetime',
-        //     dateTimeLabelFormats: { // don't display the dummy year
-        //         month: '%e. %b',
-        //         year: '%b'
-        //     },
-        //     title: {
-        //         text: 'Date'
-        //     }
-        // },
-        // yAxis: {
-        //     title: {
-        //         text: 'Number of visits'
-        //     }
-        // },
-        series: [{
-          name: 'Services\' visitation percentage',
-          data: data
-        }],
-        credits: {
-          enabled: false
-        }
-      };
-    }
-  }
-
-  setCountriesForProvider(data: any) {
-    const places = this.resourceService.expandRegion(JSON.parse(JSON.stringify(data || [])), this.EU, this.WW);
-
-    this.providerMapOptions = {
-      chart: {
-        map: 'custom/europe',
-        height: (3 / 4 * 100) + '%', // 3:4 ratio
-        // borderWidth: 1
-      },
-      title: {
-        text: 'Countries serviced by ' + this.providerBundle.organisation.name
-      },
-      // subtitle: {
-      //     text: 'Demo of drawing all areas in the map, only highlighting partial data'
-      // },
-      legend: {
-        enabled: false
-      },
-      series: [{
-        name: 'Country',
-        data: places.map(e => e.toLowerCase()).map(e => [e, 1]),
-        dataLabels: {
-          enabled: true,
-          color: '#FFFFFF',
-          formatter: function () {
-            if (this.point.value) {
-              return this.point.name;
-            }
-          }
-        },
-        tooltip: {
-          headerFormat: '',
-          pointFormat: '{point.name}'
-        }
-      }],
-      credits: {
-        enabled: false
-      }
-    };
-  }
-
-  onMapSeriesClick(e) {
-    this.selectedCountryName = e.point.name;
-    this.selectedCountryServices = this.geographicalDistributionMap.get(e.point.options['hc-key']);
-
-    UIkit.modal('#servicesPerCountryModal').show();
-  }
-
-  visitSelectedServicePage(serviceId: string) {
-    UIkit.modal('#servicesPerCountryModal').hide();
-    this.navigator.router.navigateByUrl('/service/' + serviceId);
-  }
-
-  setMapDistributionOfServices(mapData: any) {
-    if (mapData) {
-
-      this.mapDistributionOfServicesOptions = {
-        chart: {
-          map: mapWorld,
-          // map: 'custom/world',
-          height: (3 / 4 * 100) + '%', // 3:4 ratio
-        },
-        title: {
-          // text: 'Countries serviced by ' + this.providerBundle.organisation.name
-          text: ''
-        },
-        colorAxis: {
-          min: 0,
-          stops: [
-            [0, '#EFEFFF'],
-            [0.5, '#7BB4EB'],
-            [1, '#1f3e5b']
-          ]
-        },
-
-        plotOptions: {
-          series: {
-            events: {
-              click: function(e) {
-                this.onMapSeriesClick(e);
-              }.bind(this)
-            }
-          }
-        },
-
-        legend: {
-          layout: 'vertical',
-          align: 'left',
-          verticalAlign: 'bottom'
-        },
-        // legend: {
-        //   enabled: false
-        // },
-        mapNavigation: {
-          enabled: true,
-          enableMouseWheelZoom: false,
-          buttonOptions: {
-            verticalAlign: 'top'
-          }
-        },
-        series: [{
-          name: 'Country',
-          // data: mapData.map(item => ([item.country, item])),
-          data: mapData.map(item => ([item.key.toLowerCase(), item.values.length])),
-          // data: mapData.map(item => ([item.key.toLowerCase(), item.values])),
-          // data: mapData,
-          // point: {
-          //   events: {
-          //     click: this.selectCountryOnMapDistribution
-          //   }
-          // },
-          // tooltip: {
-          //   useHTML: true,
-          //   hideDelay: 1500,
-          //   style: {
-          //     pointerEvents: 'auto'
-          //   },
-          //   headerFormat: '',
-          //   pointFormat: '{point.value.values.length}'
-          // }
-        }],
-        credits: {
-          enabled: false
-        }
-      };
-    }
   }
 
   setCategoriesPerServiceForProvider(categories: string[], data: number[]) {

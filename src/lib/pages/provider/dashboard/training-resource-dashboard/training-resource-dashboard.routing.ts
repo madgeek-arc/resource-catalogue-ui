@@ -1,7 +1,6 @@
 import {NgModule} from '@angular/core';
 import {RouterModule, Routes} from '@angular/router';
 import {CanActivateViaAuthGuard} from '../../../../services/can-activate-auth-guard.service';
-import {TrainingResourceStatsComponent} from './training-resource-stats.component';
 import {TrainingResourceHistoryComponent} from './training-resource-history.component';
 import {TrainingResourceFullHistoryComponent} from './training-resource-full-history.component';
 import {TrainingResourceDashboardComponent} from './training-resource-dashboard.component';
@@ -22,10 +21,6 @@ const trainingResourceDashboardRoutes: Routes = [
         // data: {
         //   breadcrumb: 'Statistics'
         // }
-      },
-      {
-        path: 'stats',
-        component: TrainingResourceStatsComponent
       },
       {
         path: 'history',

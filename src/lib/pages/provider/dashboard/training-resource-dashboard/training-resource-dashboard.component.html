@@ -14,12 +14,6 @@
 
         <ul>
 
-          <li [routerLinkActive]="['current_section']" #stats="routerLinkActive">
-            <a [routerLink]="['/dashboard', providerId, 'training-resource-dashboard', trainingResourceId, 'stats']">
-              <img src="{{stats.isActive ? 'assets/images/new-icons/stats-active.svg' : 'assets/images/new-icons/stats.svg'}}" class="uk-margin-small-right">
-              Statistics
-            </a>
-          </li>
           <li [routerLinkActive]="['current_section']" #hist="routerLinkActive">
             <a [routerLink]="['/dashboard', providerId, 'training-resource-dashboard', trainingResourceId, 'history']">
               <img src="{{hist.isActive ? 'assets/images/new-icons/history-active.svg' : 'assets/images/new-icons/history.svg'}}" class="uk-margin-small-right">

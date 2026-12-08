@@ -23,77 +23,41 @@
 
       <ul class="uk-visible@m uk-tab uk-tab-large uk-margin-medium-top" data-uk-tab="{connect:'#terminology_tabbed',animation: 'slide-bottom'}">
         <li class="uk-active" aria-expanded="true"><a>User engagement</a></li>
-        <li aria-expanded="false"><a>Geographical distribution of {{serviceORresource | lowercase}}s</a></li>
         <li aria-expanded="false"><a>Distribution of {{serviceORresource | lowercase}}s per {{serviceORresource | lowercase}} attribute</a></li>
       </ul>
 
       <ul id="terminology_tabbed" class="uk-switcher">
         <li aria-hidden="false" class="uk-active" style="animation-duration: 200ms;">
 
-          <div class="uk-grid">
-            <div class="uk-width-4-5"></div>
-            <div class="uk-width-1-5 ">
-              <select class="uk-select uk-width-3-5" title="Change the interval of the displayed statistics"
-                (change)="onPeriodChange($event)">
-                <option value="DAY">Daily</option>
-                <option value="WEEK">Weekly</option>
-                <option value="MONTH" selected>Monthly</option>
-                <option value="YEAR">Yearly</option>
-              </select>
-              <span class="uk-padding-small uk-padding-remove-vertical uk-padding-remove-right">report</span>
-            </div>
-          </div>
+          <div class="uk-grid uk-child-width-1-2@m uk-margin-remove-top">
 
-          <div class="uk-grid uk-child-width-1-2@m uk-child-width-1-2@l uk-margin-remove-top">
-
-            <div>
-              <div class="uk-card">
-                @if (catalogueName==='EOSC') {
+            @if (providerUsageOptions) {
+              <div>
+                <div class="uk-card">
                   <div class="uk-card-body">
-                    @if (providerAddsToProjectOptions) {
-                      <highcharts-chart
-                        [Highcharts]="Highcharts"
-                        [options]="providerAddsToProjectOptions"
-                        style="width: 100%; height: auto; display: block;">
-                      </highcharts-chart>
-                    }
-                  </div>
-                }
-              </div>
-            </div>
-
-            <div>
-              <div class="uk-card">
-                <div class="uk-card-body">
-                  @if (providerVisitsOptions) {
                     <highcharts-chart
                       [Highcharts]="Highcharts"
-                      [options]="providerVisitsOptions"
+                      [options]="providerUsageOptions"
                       style="width: 100%; height: auto; display: block;">
                     </highcharts-chart>
-                  }
+                  </div>
                 </div>
               </div>
-            </div>
-
-          </div>
-
-        </li>
-        <li aria-hidden="true" style="animation-duration: 200ms;">
-
-          <div class="uk-grid uk-margin-remove-top">
-            <div class="uk-width-1-1 uk-card">
-              <div class="uk-card-body uk-padding-remove-top">
-                @if (mapDistributionOfServicesOptions) {
-                  <highcharts-chart
-                    [Highcharts]="Highcharts"
-                    [constructorType]="chartConstructor"
-                    [options]="mapDistributionOfServicesOptions"
-                    style="width: 100%; height: auto; display: block;">
-                  </highcharts-chart>
-                }
+              <div>
+                <div class="uk-card">
+                  <div class="uk-card-body">
+                    <highcharts-chart
+                      [Highcharts]="Highcharts"
+                      [options]="providerViewsPerServiceOptions"
+                      style="width: 100%; height: auto; display: block;">
+                    </highcharts-chart>
+                  </div>
+                </div>
               </div>
-            </div>
+            } @else {
+              <div class="uk-text-muted">No usage statistics are available for the {{serviceORresource | lowercase}}s of this provider.</div>
+            }
+
           </div>
 
         </li>
@@ -302,26 +266,3 @@
 </div>
 </div>
 </div>
-
-
-
-<div id="servicesPerCountryModal" uk-modal>
-
-  <div class="uk-modal-dialog uk-modal-body uk-margin-auto-vertical">
-    <h3>{{selectedCountryName}}</h3>
-
-    <p>Services offered in country: </p>
-
-    @for (service of selectedCountryServices; track service) {
-      <div>
-        <a (click)="visitSelectedServicePage(service.id)">{{service.name}}</a>
-      </div>
-    }
-    <!--<ul>-->
-    <!--<li *ngFor="let service of selectedCountryServices">-->
-    <!--<a [routerLink]="['/service/' + service.id]">{{service.name}}</a>-->
-  <!--</li>-->
-<!--</ul>-->
-</div>
-</div>
-
