@@ -622,6 +622,114 @@ app-compare-surveys {
   }
 }
 
+// Only the fields keep the gray background, as a rounded panel next to the white sidebar and section description.
+// The submodule sets these inline, hence the !important
+app-survey:not(.configuration-template-card) {
+  app-chapter > div {
+    min-height: 0 !important;
+    background: var(--fb-surface, @white) !important;
+  }
+
+  // Sidebar and fields row, takes over the minimum height so that the gray reaches the bottom of short forms
+  div:has(> div > div > .uk-tab-left) {
+    min-height: 325px;
+  }
+
+  // Sidebar
+  div:has(> div > .uk-tab-left) {
+    border-right: none !important;
+
+    // Fields
+    + div {
+      background: var(--fb-bg, @neutral-bg);
+      border-radius: @card-radius;
+    }
+  }
+}
+
+// Configuration template instances: several surveys share the page, so each one is a bordered card
+// with its subsections as tabs on top. The submodule sets the sidebar layout inline, hence the !important.
+app-survey.configuration-template-card {
+  border: 1px solid @border-color;
+  border-radius: @card-radius;
+
+  // No overflow: hidden on the card, it would break the sticky header and cut off dropdowns
+  > div:first-child {
+    border-radius: @card-radius @card-radius 0 0;
+  }
+
+  app-chapter > div {
+    border-radius: 0 0 @card-radius @card-radius;
+  }
+
+  .form-notice-section {
+    margin-bottom: 12px;
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  // Section description, vertically centered in its band: padding instead of margins that collapse out of it
+  .chapter-description {
+    margin: 0 !important;
+    padding: 12px 24px !important;
+
+    p {
+      margin: 0;
+    }
+
+    p + p {
+      margin-top: 8px;
+    }
+  }
+
+  // Section / subsection / field counts
+  div:has(> .form-notice-section) + .uk-text-meta {
+    display: none;
+  }
+
+  // Sidebar and fields, stacked instead of side by side
+  div:has(> div > div > .uk-tab-left) {
+    display: block !important;
+  }
+
+  // Sidebar. Its display is left alone, the submodule hides it when there is a single subsection
+  div:has(> div > .uk-tab-left) {
+    width: auto !important;
+    border-right: none !important;
+    padding: 0 24px !important;
+  }
+
+  div:has(> .uk-tab-left) {
+    padding-top: 8px !important;
+  }
+
+  .uk-tab-left {
+    flex-flow: row wrap;
+    border-bottom: 1px solid @border-color;
+
+    > * {
+      margin-bottom: -1px;
+    }
+
+    > * > a {
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+    }
+
+    > .uk-active > a {
+      background: none;
+      border-bottom-color: var(--primary-color);
+    }
+
+    // Previous / next buttons
+    ~ .uk-flex-center {
+      display: none !important;
+    }
+  }
+}
+
 .tabsTitle {
   font-weight: 300;
   font-size: 20px;
@@ -1017,6 +1125,13 @@ a.remove-element .material-symbols-outlined {
 .uk-card.card-simple {
   background-color: @white;
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+
+  // Subsection name and field count: the description's bottom margin, there even when it is empty,
+  // pushed the text above the center
+  > h6 + p,
+  > h6 + p > :last-child {
+    margin-bottom: 0;
+  }
 }
 
 

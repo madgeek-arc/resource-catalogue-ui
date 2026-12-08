@@ -13,6 +13,7 @@ import {FormGroup} from "@angular/forms";
 import { forkJoin, of } from 'rxjs';
 import {catchError, switchMap, map, finalize} from 'rxjs/operators';
 import {ServiceExtensionsService} from "../../../../services/service-extensions.service";
+import UIkit from 'uikit';
 import {pidHandler} from "../../../../shared/pid-handler/pid-handler.service";
 
 @Component({
@@ -28,6 +29,9 @@ export class ConfigurationTemplatesComponent implements OnInit {
   templates: any = null; // stores templates found for a specific guideline
   formModels: Record<string, any> = {}; // stores each template's form model
   answersByTemplateId: { [templateId: string]: any } = {}; // Store answers by template ID
+  // The system fields (id, resourceId, configurationTemplateId, nodePID) are not part of the form model.
+  // They are kept here and merged back into the flat instance on save.
+  systemFieldsByTemplateId: { [templateId: string]: any } = {};
 
   protected readonly isDevMode = isDevMode;
 
@@ -100,7 +104,7 @@ export class ConfigurationTemplatesComponent implements OnInit {
               }),
 
               switchMap(model => {
-                this.formModels[templateId] = model;
+                this.formModels[templateId] = this.withUniqueSectionIds(model, templateId);
 
                 if (!model) {
                   return of(null); // Skip instance fetch if model failed
@@ -113,27 +117,20 @@ export class ConfigurationTemplatesComponent implements OnInit {
                     }),
 
                     map(instance => {
+                      const fixed = instance?.id ? {
+                        id: instance.id,
+                        resourceId: instance.resourceId,
+                        configurationTemplateId: instance.configurationTemplateId,
+                        nodePID: instance.nodePID
+                      } : {
+                        resourceId: decodeURIComponent(this.resourceId),
+                        configurationTemplateId: templateId,
+                        nodePID: this.config.getProperty('nodePidFixed') ? this.config.getProperty('nodePid') : null
+                      };
+                      this.systemFieldsByTemplateId[templateId] = fixed;
+                      this.answersByTemplateId[templateId] = this.buildAnswer(model, instance?.id ? (instance.payload ?? {}) : fixed);
                       if (instance?.id) {
-                        this.answersByTemplateId[templateId] =
-                          this.getAnswerForTemplate(instance);
-
-                        this.payloadAnswer = {
-                          answer: {
-                            configurationTemplateInstance: instance
-                          }
-                        };
-                      } else {
-                        // create empty payload if no instance returned
-                        this.answersByTemplateId[templateId] = {
-                          answer: {
-                            configurationTemplateInstance: {
-                              resourceId: decodeURIComponent(this.resourceId),
-                              configurationTemplateId: templateId,
-                              catalogueId: null,
-                              nodePID: this.config.getProperty('nodePidFixed') ? this.config.getProperty('nodePid') : null
-                            }
-                          }
-                        };
+                        this.payloadAnswer = this.answersByTemplateId[templateId];
                       }
 
                       return true;
@@ -176,40 +173,82 @@ export class ConfigurationTemplatesComponent implements OnInit {
     this.templates = null;
     this.formModels = {};
     this.answersByTemplateId = {};
+    this.systemFieldsByTemplateId = {};
   }
 
-  getAnswerForTemplate(instance): any {
-    return { answer: { configurationTemplateInstance: instance } };
+  // Every template model has the same section id ('configurationTemplateInstance'). The form builds DOM ids and the
+  // tab switcher selector from it ('side-tab-<id>', '<id>-tab<n>'), so with several templates on one page the
+  // PREVIOUS/NEXT buttons and tab clicks of one form act on the first form's elements. The models are only
+  // displayed here, never saved, so give each template's sections an id that is unique on the page.
+  withUniqueSectionIds(model: any, templateId: string): any {
+    if (!model?.sections) return model;
+    const suffix = templateId.replace(/[^A-Za-z0-9_-]/g, '_');
+    model.sections.forEach((section: any) => section.id = `${section.id}-${suffix}`);
+    return model;
+  }
+
+  // The user's fields are stored under the instance's 'payload'. Sections/subsections only group fields in the UI, and
+  // the form has one form group per top-level section, so the payload is offered to every section group
+  // (patchValue ignores keys a group has no control for).
+  buildAnswer(model: Model, instance: any): any {
+    const answer = {};
+    for (const section of model?.sections ?? []) {
+      answer[section.name] = {...instance};
+    }
+    return {answer};
   }
 
   saveForm(submittedEvent: any, templateId: string): void {
     const myFormGroup: FormGroup = submittedEvent;
-    const ctiValue = submittedEvent.value.configurationTemplateInstance;
-    const isUpdate = !!ctiValue?.id;
-    // console.log(submittedEvent.value);
-    // const formValue = submittedEvent?.value;
-    //
-    // console.log('DEBUG formValue:', formValue);
-    //
-    // const ctiValue =
-    //   formValue?.configurationTemplateInstance
-    //   ?? formValue?.[this.formModels[templateId]?.name]?.configurationTemplateInstance;
-    //
-    // if (!ctiValue) {
-    //   console.error('CTI VALUE IS MISSING', formValue);
-    //   return;
-    // }
+    const fixed = this.systemFieldsByTemplateId[templateId];
+    // merge the user fields of all section groups, system fields always win
+    const userFields = Object.assign({}, ...Object.values(submittedEvent.value ?? {}));
+    const cti = {...userFields, ...fixed};
+    const isUpdate = !!cti.id;
 
-    this.guidelinesService.saveConfigurationTemplateInstance(ctiValue).subscribe({
-      next: (savedInstance) => {
-        myFormGroup.patchValue({configurationTemplateInstance: savedInstance}); // fill the form with the response because the id in now generated
+    this.guidelinesService.saveConfigurationTemplateInstance(cti).subscribe({
+      next: (savedInstance: any) => {
+        this.systemFieldsByTemplateId[templateId] = {
+          id: savedInstance.id,
+          resourceId: savedInstance.resourceId,
+          configurationTemplateId: savedInstance.configurationTemplateId,
+          nodePID: savedInstance.nodePID
+        };
+        // patch every section group with the saved user fields
+        for (const sectionName of Object.keys(myFormGroup.controls)) {
+          myFormGroup.controls[sectionName].patchValue(savedInstance.payload ?? {}); // not get(): a section name may contain dots
+        }
         this.saveMessageMap[templateId] = isUpdate ? 'Updated successfully!' : 'Saved successfully!';
         setTimeout(() => this.saveMessageMap[templateId] = '', 5000);
       },
       error: (err) => {
-        this.saveMessageMap[templateId] = isUpdate ? 'Update failed. ' + + err.error.detail : 'Save failed. ' + err.error.detail;
+        this.saveMessageMap[templateId] = (isUpdate ? 'Update failed. ' : 'Save failed. ') + (err.error?.detail ?? '');
         setTimeout(() => this.saveMessageMap[templateId] = '', 5000);
         console.error(`Failed to save template instance for ${templateId}`, err);
+      }
+    });
+  }
+
+  confirmDelete(templateId: string): void {
+    const instanceId = this.systemFieldsByTemplateId[templateId]?.id;
+    if (!instanceId) return;
+    UIkit.modal.confirm(
+      `You are about to delete the configuration template instance <strong>${instanceId}</strong>.<br><br>Are you sure?`
+    ).then(() => this.deleteInstance(templateId, instanceId), () => {});
+  }
+
+  deleteInstance(templateId: string, instanceId: string): void {
+    this.guidelinesService.deleteConfigurationTemplateInstance(instanceId).subscribe({
+      next: () => {
+        // reload so the template is shown again as an empty form
+        this.ngOnInitWorkaround();
+        this.saveMessageMap[templateId] = 'Deleted successfully!';
+        setTimeout(() => this.saveMessageMap[templateId] = '', 5000);
+      },
+      error: (err) => {
+        this.saveMessageMap[templateId] = 'Delete failed. ' + (err.error?.detail ?? '');
+        setTimeout(() => this.saveMessageMap[templateId] = '', 5000);
+        console.error(`Failed to delete template instance ${instanceId}`, err);
       }
     });
   }

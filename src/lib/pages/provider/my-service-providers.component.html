@@ -12,6 +12,9 @@
             <!-- MIDDLE -->
             <div class=" uk-width-expand@m">
               <div>
+                @if (!myProviders && !errorMessage) {
+                  <div class="loader-big"></div>
+                }
                 @if (errorMessage) {
                   <div class="uk-alert uk-alert-danger">{{ errorMessage }}</div>
                 }
