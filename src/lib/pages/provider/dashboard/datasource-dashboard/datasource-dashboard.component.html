@@ -14,6 +14,13 @@
 
         <ul>
 
+          <li [routerLinkActive]="['current_section']" #stats="routerLinkActive">
+            <a [routerLink]="['/dashboard', providerId, 'datasource-dashboard', datasourceId, 'stats']">
+              <img src="{{stats.isActive ? 'assets/images/new-icons/stats-active.svg' : 'assets/images/new-icons/stats.svg'}}" class="uk-margin-small-right">
+              Statistics
+            </a>
+          </li>
+
           <li [routerLinkActive]="['current_section']" #datasources="routerLinkActive">
             <a [routerLink]="['/dashboard', providerId, 'datasource-dashboard', datasourceId, 'history']">
               <img src="{{datasources.isActive ? 'assets/images/new-icons/history-active.svg' : 'assets/images/new-icons/history.svg'}}" class="uk-margin-small-right">

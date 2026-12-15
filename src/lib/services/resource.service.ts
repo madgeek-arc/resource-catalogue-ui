@@ -19,6 +19,21 @@ import {Model} from "../../dynamic-catalogue/domain/dynamic-form-model";
 
 declare let UIkit: any;
 
+/** The optional range of a usage request; with `interval`, a series per period is returned (needs `start_date`). */
+export interface UsageRange {
+  start_date?: string; // YYYY-MM-DD, UTC
+  end_date?: string;
+  interval?: 'day' | 'week' | 'month' | 'year';
+}
+
+function usageParams(range?: UsageRange): HttpParams {
+  let params = new HttpParams();
+  if (range?.start_date) { params = params.set('start_date', range.start_date); }
+  if (range?.end_date) { params = params.set('end_date', range.end_date); }
+  if (range?.interval) { params = params.set('interval', range.interval); }
+  return params;
+}
+
 @Injectable()
 export class ResourceService {
 
@@ -222,12 +237,16 @@ export class ResourceService {
 
   //TODO: enable when back transitions its API calls
 
-  getProviderUsage(provider: string) {
-    return this.http.get<any>(this.base + `/stats/provider/usage/${decodeURIComponent(provider)}`);
+  getProviderUsage(provider: string, range?: UsageRange) {
+    return this.http.get<any>(this.base + `/stats/provider/usage/${decodeURIComponent(provider)}`, {params: usageParams(range)});
   }
 
-  getServiceUsage(service: string) {
-    return this.http.get<{ [key: string]: number | string }>(this.base + `/stats/service/usage/${decodeURIComponent(service)}`);
+  getServiceUsage(service: string, range?: UsageRange) {
+    return this.http.get<{ [key: string]: any }>(this.base + `/stats/service/usage/${decodeURIComponent(service)}`, {params: usageParams(range)});
+  }
+
+  getDatasourceUsage(datasource: string, range?: UsageRange) {
+    return this.http.get<{ [key: string]: any }>(this.base + `/stats/datasource/usage/${decodeURIComponent(datasource)}`, {params: usageParams(range)});
   }
 
   // getVisitsForService(service: string, period?: string) {

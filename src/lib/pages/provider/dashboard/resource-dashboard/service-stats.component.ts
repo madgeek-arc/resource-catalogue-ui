@@ -9,7 +9,9 @@ import {ServiceProviderService} from '../../../../services/service-provider.serv
 import {environment} from '../../../../../environments/environment';
 import {ConfigService} from '../../../../services/config.service';
 import * as Highcharts from 'highcharts';
-import {hasUsage, usageTotalsChart, usageErrorMessage} from '../usage-charts';
+import {
+  defaultUsageSelection, hasSeries, resolveUsage, UsageSelection, usageErrorMessage, viewsOverTimeChart
+} from '../usage-charts';
 
 @Component({
     selector: 'app-service-stats',
@@ -26,7 +28,10 @@ export class ServiceStatsComponent implements OnInit, OnDestroy {
   private sub: Subscription;
 
   Highcharts: typeof Highcharts = Highcharts;
-  serviceUsageOptions: any = null;
+  usageSelection: UsageSelection = defaultUsageSelection();
+  views: number | null | undefined;
+  visits: number | null | undefined;
+  serviceViewsOverTimeOptions: any = null;
 
   resourceBundle: ServiceBundle;
   catalogueId: string = null;
@@ -61,12 +66,7 @@ export class ServiceStatsComponent implements OnInit, OnDestroy {
 
   getDataForService() {
 
-    this.resourceService.getServiceUsage(this.service.id).subscribe(
-      usage => this.serviceUsageOptions = hasUsage(usage) ? usageTotalsChart('Views of ' + this.service.name, usage) : null,
-      err => {
-        this.errorMessage = usageErrorMessage('service', err);
-      }
-    );
+    this.getViewsOverTime();
 
     this.resourceService.getServiceBundleById(this.service.id).subscribe(
       res => { if (res!=null) this.resourceBundle = res },
@@ -74,6 +74,35 @@ export class ServiceStatsComponent implements OnInit, OnDestroy {
         this.errorMessage = 'An error occurred while retrieving the history of this service. ' + err.error;
       }
     );
+  }
+
+  getViewsOverTime() {
+    const resolved = resolveUsage(this.usageSelection);
+    if (!resolved) {
+      return; // an incomplete custom range
+    }
+    const selection = this.usageSelection;
+    this.resourceService.getServiceUsage(this.service.id, resolved.range).subscribe(
+      usage => {
+        // ignore a slow response of a selection that is no longer current
+        if (selection !== this.usageSelection) {
+          return;
+        }
+        this.errorMessage = null;
+        this.views = usage?.usage_counts_views;
+        this.visits = usage?.usage_counts_unique_views;
+        this.serviceViewsOverTimeOptions = hasSeries(usage?.series)
+          ? viewsOverTimeChart('Views and visits of ' + this.service.name, usage.series, resolved.interval, resolved.range.end_date) : null;
+      },
+      err => {
+        this.errorMessage = usageErrorMessage('service', err);
+      }
+    );
+  }
+
+  onUsageSelectionChange(selection: UsageSelection) {
+    this.usageSelection = selection;
+    this.getViewsOverTime();
   }
 
   ngOnDestroy(): void {

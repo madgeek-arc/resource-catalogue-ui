@@ -7,7 +7,9 @@ import {ActivatedRoute} from '@angular/router';
 import {ServiceProviderService} from '../../../../services/service-provider.service';
 import {Provider, ProviderBundle} from '../../../../domain/eic-model';
 import {map} from 'rxjs/operators';
-import {usageTotalsChart, viewsPerServiceChart, usageErrorMessage} from '../usage-charts';
+import {
+  defaultUsageSelection, hasSeries, resolveUsage, UsageSelection, usageErrorMessage, viewsOverTimeChart, viewsPerServiceChart
+} from '../usage-charts';
 import {environment} from '../../../../../environments/environment';
 import {ConfigService} from '../../../../services/config.service';
 import * as Highcharts from 'highcharts';
@@ -30,8 +32,11 @@ export class ProviderStatsComponent implements OnInit {
   providerBundle: ProviderBundle;
   public errorMessage: string;
 
-  providerUsageOptions: any = null;
+  usageSelection: UsageSelection = defaultUsageSelection();
+  views: number | null | undefined;
+  visits: number | null | undefined;
   providerViewsPerServiceOptions: any = null;
+  providerViewsOverTimeOptions: any = null;
   categoriesPerServiceForProvider: any = null;
   domainsPerServiceForProvider: any = null;
   targetUsersPerServiceForProvider: any = null;
@@ -80,16 +85,7 @@ export class ProviderStatsComponent implements OnInit {
   getDataForProvider(period: string, dontGetServices?: boolean) {
 
     if (!dontGetServices) {
-      this.resourceService.getProviderUsage(this.providerId).subscribe(
-        usage => {
-          const hasServices = !!usage?.services?.length;
-          this.providerUsageOptions = hasServices ? usageTotalsChart('Views of all services', usage.totals) : null;
-          this.providerViewsPerServiceOptions = hasServices ? viewsPerServiceChart(usage.services) : null;
-        },
-        err => {
-          this.errorMessage = usageErrorMessage('provider', err);
-        }
-      );
+      this.getUsage();
     }
 
     /* bar charts */
@@ -144,6 +140,38 @@ export class ProviderStatsComponent implements OnInit {
       }
     );
 
+  }
+
+  /** One request gives the totals, the per-service figures and the series of the selected range. */
+  getUsage() {
+    const resolved = resolveUsage(this.usageSelection);
+    if (!resolved) {
+      return; // an incomplete custom range
+    }
+    const selection = this.usageSelection;
+    this.resourceService.getProviderUsage(this.providerId, resolved.range).subscribe(
+      usage => {
+        // ignore a slow response of a selection that is no longer current
+        if (selection !== this.usageSelection) {
+          return;
+        }
+        this.errorMessage = null;
+        const hasServices = !!usage?.services?.length;
+        this.views = usage?.totals?.usage_counts_views;
+        this.visits = usage?.totals?.usage_counts_unique_views;
+        this.providerViewsPerServiceOptions = hasServices ? viewsPerServiceChart(usage.services) : null;
+        this.providerViewsOverTimeOptions = hasSeries(usage?.totals?.series)
+          ? viewsOverTimeChart('Views and visits of all services and datasources', usage.totals.series, resolved.interval, resolved.range.end_date) : null;
+      },
+      err => {
+        this.errorMessage = usageErrorMessage('organisation', err);
+      }
+    );
+  }
+
+  onUsageSelectionChange(selection: UsageSelection) {
+    this.usageSelection = selection;
+    this.getUsage();
   }
 
   onPeriodChange(event) {

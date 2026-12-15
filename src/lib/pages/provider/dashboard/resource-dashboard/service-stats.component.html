@@ -56,18 +56,28 @@
   <!--                </div>-->
 <!--              </div>-->
 
-@if (serviceUsageOptions) {
-  <div class="uk-card">
-    <div class="uk-card-body">
-      <highcharts-chart
-        [Highcharts]="Highcharts"
-        [options]="serviceUsageOptions"
-        style="width: 100%; height: auto; display: block;">
-      </highcharts-chart>
-    </div>
+@if (service) {
+  <app-usage-range-picker [selection]="usageSelection" (selectionChange)="onUsageSelectionChange($event)"></app-usage-range-picker>
+
+  <div class="uk-margin-medium-top">
+    <app-usage-tiles [views]="views" [visits]="visits" subject="service"></app-usage-tiles>
   </div>
-} @else if (service) {
-  <div class="uk-text-muted">No usage statistics are available for this service.</div>
+
+  <div class="uk-margin-medium-top">
+    @if (serviceViewsOverTimeOptions) {
+      <div class="uk-card">
+        <div class="uk-card-body">
+          <highcharts-chart
+            [Highcharts]="Highcharts"
+            [options]="serviceViewsOverTimeOptions"
+            style="width: 100%; height: auto; display: block;">
+          </highcharts-chart>
+        </div>
+      </div>
+    } @else {
+      <div class="uk-text-muted">No views over time are available for this service in the selected range.</div>
+    }
+  </div>
 }
 
 </div>

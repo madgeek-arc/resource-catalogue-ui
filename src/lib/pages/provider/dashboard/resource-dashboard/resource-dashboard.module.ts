@@ -1,5 +1,7 @@
 import {CommonModule} from '@angular/common';
 import {NgModule} from '@angular/core';
+import {UsageRangePickerComponent} from '../usage-range-picker.component';
+import {UsageTilesComponent} from '../usage-tiles.component';
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import { HighchartsChartModule } from 'highcharts-angular';
 import {SharedModule} from '../../../../shared/shared.module';
@@ -26,7 +28,9 @@ import {ServiceAccountingStatsComponent} from "./service-accounting-stats.compon
     ReusableComponentsModule,
     HighchartsChartModule,
     NgSelectModule,
-    DynamicFormModule
+    DynamicFormModule,
+    UsageRangePickerComponent,
+    UsageTilesComponent
   ],
   declarations: [
     ResourceDashboardComponent,
