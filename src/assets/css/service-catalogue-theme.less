@@ -1125,13 +1125,6 @@ a.remove-element .material-symbols-outlined {
 .uk-card.card-simple {
   background-color: @white;
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
-
-  // Subsection name and field count: the description's bottom margin, there even when it is empty,
-  // pushed the text above the center
-  > h6 + p,
-  > h6 + p > :last-child {
-    margin-bottom: 0;
-  }
 }
 
 
@@ -2148,6 +2141,8 @@ a[class*="wk-"] {
   .uk-label {
     height: 35px;
     line-height: 35px;
+    padding-top: 0;
+    padding-bottom: 0;
     text-transform: none;
   }
 }
@@ -2161,6 +2156,8 @@ a[class*="wk-"] {
   .uk-label {
     height: 25px;
     line-height: 25px;
+    padding-top: 0;
+    padding-bottom: 0;
     text-transform: none;
   }
 }
