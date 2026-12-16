@@ -23,10 +23,7 @@ import {ServiceProviderService} from '../lib/services/service-provider.service';
 import {DeduplicationService} from '../lib/services/deduplication.service';
 import {ServiceProvidersListComponent} from '../lib/pages/admin/service-providers-list.component';
 import {SupportModule} from '../lib/pages/support/support.module';
-import {ServiceStatsComponent} from '../lib/pages/provider/dashboard/resource-dashboard/service-stats.component';
 import {DashboardComponent} from '../lib/pages/provider/dashboard/dashboard.component';
-import {ProvidersStatsComponent} from '../lib/pages/stats/providers-stats.component';
-import {ResourcesStatsComponent} from '../lib/pages/stats/resources-stats.component';
 import {ServiceFormComponent} from '../lib/pages/provider-resources/service-form.component';
 import {ServiceUploadComponent} from '../lib/pages/provider-resources/service-upload.component';
 import {ServiceEditComponent} from '../lib/pages/provider-resources/service-edit.component';
@@ -78,8 +75,6 @@ export function highchartsFactory() {
         // MAIN
         AppComponent,
         HomeComponent,
-        ProvidersStatsComponent,
-        ResourcesStatsComponent,
         BecomeAProviderComponent,
         // PERSISTENT
         EOSCTopMenuComponent,
@@ -87,7 +82,6 @@ export function highchartsFactory() {
         FeedbackComponent,
         // USER
         // DashboardComponent,
-        // ServiceStatsComponent,
         // // SERVICE PROVIDER ADMIN
         // ServiceProviderFormComponent,
         // ServiceProviderInfoComponent,

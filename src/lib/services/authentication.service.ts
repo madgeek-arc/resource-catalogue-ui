@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {environment} from '../../environments/environment';
 
-import {BehaviorSubject, Observable, Subscription, timer} from 'rxjs';
+import {BehaviorSubject, Observable, Subject, Subscription, timer} from 'rxjs';
 import {HttpClient} from '@angular/common/http';
 import {Router} from '@angular/router';
 import {User} from '../domain/user';
@@ -14,6 +14,9 @@ export class AuthenticationService {
   private loginUrl = environment.API_LOGIN;
   currentUserSubject: BehaviorSubject<User> = new BehaviorSubject<User | null>(null);
   currentUser$: Observable<User | null> = this.currentUserSubject.asObservable();
+  /** Emits when a /user/info request fails, i.e. the user turned out not to be logged in. */
+  private userInfoFailedSubject = new Subject<void>();
+  userInfoFailed$: Observable<void> = this.userInfoFailedSubject.asObservable();
 
   constructor(public router: Router, private http: HttpClient) {
   }
@@ -104,6 +107,7 @@ export class AuthenticationService {
             this.router.navigate(['/home']);
             this.loginInterval.unsubscribe();
             sessionStorage.clear();
+            this.userInfoFailedSubject.next();
           },
           () => {
             if (sessionStorage.getItem('state.location')) {

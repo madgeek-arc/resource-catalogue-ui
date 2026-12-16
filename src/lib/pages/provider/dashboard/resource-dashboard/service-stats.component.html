@@ -11,7 +11,6 @@
             <div class="uk-margin-medium-left">
               <h3 class="uk-margin-remove">{{service.name}}</h3>
               <div><span class="status-label">ID: </span>{{ resourceBundle.id}}</div>
-              <!--              <div><span class="status-label">Status: </span>{{ resourceBundle.status | titlecase}}</div>-->
               @if (resourceBundle?.metadata?.registeredBy && resourceBundle?.metadata?.registeredAt) {
                 <div>
                   <span class="status-label">Registered by: </span>{{ resourceBundle.metadata.registeredBy }} on {{ resourceBundle.metadata.registeredAt | date}}
@@ -24,7 +23,6 @@
 
       <ul class="uk-visible@m uk-tab uk-tab-large uk-margin-medium-top" data-uk-tab="{connect:'#terminology_tabbed',animation: 'slide-bottom'}">
         <li class="uk-active" aria-expanded="true"><a>Engagement</a></li>
-<!--        <li aria-expanded="false"><a (click)="onRecommendationsTabClick()">Performance on recommender</a></li>-->
       </ul>
 
       <ul id="terminology_tabbed" class="uk-switcher">
@@ -39,111 +37,36 @@
                   <div class="uk-alert uk-alert-danger uk-animation-slide-top">{{errorMessage}}</div>
                 }
 
-                <!--              <div *ngIf="service" class="uk-grid">-->
-                <!--                <div class="uk-width-1-1@m">-->
-                <!--                  <div class="uk-width-2-5@m uk-float-right">-->
-                <!--                    <div class="uk-flex uk-flex-between uk-margin-left">-->
-                <!--                    <div class="uk-float-left uk-margin-small-left uk-margin-small-right">-->
-                <!--                      <a href="{{_marketplaceServicesURL}}{{(serviceORresource === 'Service' ? '/service/': '') + service.id}}"-->
-              <!--                         target="_blank" class="uk-button uk-button-primary">View in Catalogue</a>-->
-            <!--                    </div>-->
-            <!--                    <div class="uk-float-right uk-margin-small-left uk-margin-small-right">-->
-            <!--                      <a href="/provider/{{service.resourceOrganisation}}/resource/update/{{service.id}}" class="uk-button uk-button-secondary"-->
-          <!--                         style="width: 160px">Update</a>-->
-        <!--                    </div>-->
-      <!--                    </div>-->
-    <!--                  </div>-->
-  <!--                </div>-->
-<!--              </div>-->
 
 @if (service) {
-  <div class="uk-grid">
-    <div class="uk-width-4-5"></div>
-    <div class="uk-width-1-5">
-      <select class="uk-select uk-width-3-5" title="Change the interval of the displayed statistics"
-        (change)="onPeriodChange($event)">
-        <option value="DAY">Daily</option>
-        <option value="WEEK">Weekly</option>
-        <option value="MONTH" selected>Monthly</option>
-        <option value="YEAR">Yearly</option>
-      </select>
-      <span class="uk-padding-small uk-padding-remove-vertical uk-padding-remove-right">report</span>
-    </div>
+  <app-usage-range-picker [selection]="usageSelection" (selectionChange)="onUsageSelectionChange($event)"></app-usage-range-picker>
+
+  <div class="uk-margin-medium-top">
+    <app-usage-tiles [views]="views" [visits]="visits" subject="service"></app-usage-tiles>
+  </div>
+
+  <div class="uk-margin-medium-top">
+    @if (serviceViewsOverTimeOptions) {
+      <div class="uk-card">
+        <div class="uk-card-body">
+          <highcharts-chart
+            [Highcharts]="Highcharts"
+            [options]="serviceViewsOverTimeOptions"
+            style="width: 100%; height: auto; display: block;">
+          </highcharts-chart>
+        </div>
+      </div>
+    } @else {
+      <div class="uk-text-muted">No views over time are available for this service in the selected range.</div>
+    }
   </div>
 }
 
-<div class="uk-grid uk-child-width-1-2@m uk-child-width-1-2@l">
-
-  @if (serviceAddsToProjectOptions && catalogueName==='EOSC') {
-    <div>
-      <div class="uk-card">
-        <div class="uk-card-body">
-          @if (serviceAddsToProjectOptions) {
-            <highcharts-chart [Highcharts]="Highcharts"
-              [options]="serviceAddsToProjectOptions"
-              style="width: 100%; height: auto; display: block;">
-            </highcharts-chart>
-          }
-        </div>
-      </div>
-    </div>
-  }
-
-  @if (serviceVisitsOptions) {
-    <div>
-      <div class="uk-card">
-        <div class="uk-card-body">
-          @if (serviceVisitsOptions) {
-            <highcharts-chart
-              [Highcharts]="Highcharts"
-              [options]="serviceVisitsOptions"
-              style="width: 100%; height: auto; display: block;">
-            </highcharts-chart>
-          }
-        </div>
-      </div>
-    </div>
-  }
-
-  <div class="uk-grid uk-margin-bottom">
-    <div class="uk-width-1-1">
-      <div style="width:100%">
-        @if (serviceMapOptions) {
-          <highcharts-chart
-            [Highcharts]="Highcharts"
-            [options]="serviceMapOptions"
-            [constructorType]="chartConstructor"
-            style="width: 100%; height: auto; display: block;">
-          </highcharts-chart>
-        }
-      </div>
-    </div>
-  </div>
-
-</div>
-
 </div>
 </div>
 
 
 </div>
-
-</li>
-<li aria-hidden="true" style="animation-duration: 200ms;">
-
-  <!--          <div class="uk-grid">-->
-  <!--            <div class="uk-width-4-5"></div>-->
-  <!--            <div class="uk-width-1-5 ">-->
-  <!--              <select class="uk-select uk-width-3-5" title="Change the interval of the displayed statistics"-->
-  <!--                      (change)="onPeriodChange($event)">-->
-  <!--                <option value="DAY">Daily</option>-->
-  <!--                <option value="WEEK">Weekly</option>-->
-  <!--                <option value="MONTH" selected>Monthly</option>-->
-  <!--                <option value="YEAR">Yearly</option>-->
-<!--              </select>-->
-<!--              <span class="uk-padding-small uk-padding-remove-vertical uk-padding-remove-right">report</span>-->
-<!--            </div>-->
-<!--          </div>-->
 
 </li>
 </ul>

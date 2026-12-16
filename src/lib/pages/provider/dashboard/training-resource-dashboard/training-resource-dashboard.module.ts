@@ -6,7 +6,6 @@ import {SharedModule} from '../../../../shared/shared.module';
 import {ReusableComponentsModule} from '../../../../shared/reusablecomponents/reusable-components.module';
 import {TrainingResourceDashboardRouting} from './training-resource-dashboard.routing';
 import {TrainingResourceDashboardComponent} from "./training-resource-dashboard.component";
-import {TrainingResourceStatsComponent} from './training-resource-stats.component';
 import {TrainingResourceHistoryComponent} from './training-resource-history.component';
 import {TrainingResourceFullHistoryComponent} from './training-resource-full-history.component';
 
@@ -22,7 +21,6 @@ import {TrainingResourceFullHistoryComponent} from './training-resource-full-his
   ],
   declarations: [
     TrainingResourceDashboardComponent,
-    TrainingResourceStatsComponent,
     TrainingResourceHistoryComponent,
     TrainingResourceFullHistoryComponent
   ]

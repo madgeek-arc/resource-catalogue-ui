@@ -1063,7 +1063,7 @@
           <li *ngIf="item.values.length === 0">No results</li>
 <!--          <li *ngFor="let value of item.values">{{ value.name }}</li>-->
           <li *ngFor="let value of item.values">
-            <a *ngIf="item.key === 'provider'" [routerLink]="['/dashboard', value.catalogue, pidHandler.customEncodeURIComponent(value.id)]" target="_blank">{{value.name}}</a>
+            <a *ngIf="item.key === 'organisation'" [routerLink]="['/dashboard', value.catalogue, pidHandler.customEncodeURIComponent(value.id)]" target="_blank">{{value.name}}</a>
             <!--TODO: revisit            -->
             <a *ngIf="item.key === 'service'" [routerLink]="['/dashboard', value.catalogue, value.id.split('.')[0], 'resource-dashboard', value.id]" target="_blank">{{value.name}}</a>
             <a *ngIf="item.key === 'training_resource'" [routerLink]="['/dashboard', value.catalogue, value.id.split('.')[0], 'training-resource-dashboard', value.id]" target="_blank">{{value.name}}</a>

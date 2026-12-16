@@ -1,20 +1,17 @@
 import {Component, OnDestroy, OnInit} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
-import {Subscription, zip} from 'rxjs';
+import {Subscription} from 'rxjs';
 import {Service, ServiceBundle} from '../../../../domain/eic-model';
 import {AuthenticationService} from '../../../../services/authentication.service';
 import {NavigationService} from '../../../../services/navigation.service';
 import {ResourceService} from '../../../../services/resource.service';
 import {ServiceProviderService} from '../../../../services/service-provider.service';
-import {map} from 'rxjs/operators';
 import {environment} from '../../../../../environments/environment';
 import {ConfigService} from '../../../../services/config.service';
 import * as Highcharts from 'highcharts';
-import MapModule from 'highcharts/modules/map';
-MapModule(Highcharts);
-
-declare let require: any;
-const mapWorld = require('@highcharts/map-collection/custom/world.geo.json')
+import {
+  defaultUsageSelection, hasSeries, resolveUsage, UsageSelection, usageErrorMessage, viewsOverTimeChart
+} from '../usage-charts';
 
 @Component({
     selector: 'app-service-stats',
@@ -30,19 +27,14 @@ export class ServiceStatsComponent implements OnInit, OnDestroy {
   public errorMessage: string;
   private sub: Subscription;
 
-  public EU: string[];
-  public WW: string[];
-
   Highcharts: typeof Highcharts = Highcharts;
-  chartConstructor = 'mapChart';
-  serviceVisitsOptions: any = null;
-  serviceAddsToProjectOptions: any = null;
-  serviceMapOptions: any = null;
+  usageSelection: UsageSelection = defaultUsageSelection();
+  views: number | null | undefined;
+  visits: number | null | undefined;
+  serviceViewsOverTimeOptions: any = null;
 
   resourceBundle: ServiceBundle;
   catalogueId: string = null;
-
-  statisticPeriod: string;
 
   constructor(private route: ActivatedRoute,
               private navigator: NavigationService,
@@ -54,19 +46,12 @@ export class ServiceStatsComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.catalogueName = this.config.getProperty('catalogueName');
-    this.statisticPeriod = 'MONTH';
     this.catalogueId = this.route.parent.snapshot.paramMap.get('catalogueId');
     // this.sub = this.route.params.subscribe(params => {
     this.sub = this.route.parent.params.subscribe(params => {
-      zip(
-        this.resourceService.getEU(),
-        this.resourceService.getWW(),
-        this.resourceService.getService(params['resourceId'])
-      ).subscribe(suc => {
-          this.EU = <string[]>suc[0];
-          this.WW = <string[]>suc[1];
-          this.service = <Service>suc[2];
-          this.getDataForService(this.statisticPeriod);
+      this.resourceService.getService(params['resourceId']).subscribe(service => {
+          this.service = <Service>service;
+          this.getDataForService();
 
         },
         err => {
@@ -79,163 +64,45 @@ export class ServiceStatsComponent implements OnInit, OnDestroy {
     });
   }
 
-  getDataForService(period: string, dontGetServices?: boolean) {
+  getDataForService() {
 
-    // this.setCountriesForService(this.service.geographicalAvailabilities);
+    this.getViewsOverTime();
 
-    //TODO: enable when back transitions its API calls
-
-    // this.resourceService.getVisitsForService(this.service.id, period).pipe(
-    //   map(data => {
-    //     // THESE 3 weird lines should be deleted when pgl makes everything ok :)
-    //     return Object.entries(data).map((d) => {
-    //       return [new Date(d[0]).getTime(), d[1]];
-    //     }).sort((l, r) => l[0] - r[0]);
-    //   })).subscribe(
-    //   data => this.setVisitsForService(data),
-    //   err => {
-    //     this.errorMessage = 'An error occurred while retrieving visits for this service. ' + err.error;
-    //   }
-    // );
-    //
-    // if (this.catalogueName === 'EOSC') {
-    //   this.resourceService.getAddToProjectForService(this.service.id, period).pipe(
-    //     map(data => {
-    //       // THESE 3 weird lines should be deleted when pgl makes everything ok :)
-    //       return Object.entries(data).map((d) => {
-    //         return [new Date(d[0]).getTime(), d[1]];
-    //       }).sort((l, r) => l[0] - r[0]);
-    //     })).subscribe(
-    //     data => this.setAddsToProjectForService(data),
-    //     err => {
-    //       this.errorMessage = 'An error occurred while retrieving adds to project for this service. ' + err.error;
-    //     }
-    //   );
-    // }
-
-    if (dontGetServices) {
-
-    } else {
-      this.resourceService.getServiceBundleById(this.service.id).subscribe(
-        res => { if (res!=null) this.resourceBundle = res },
-        err => {
-          this.errorMessage = 'An error occurred while retrieving the history of this service. ' + err.error;
-        }
-      );
-    }
-  }
-
-  onPeriodChange(event) {
-    this.statisticPeriod = event.target.value;
-    this.getDataForService(this.statisticPeriod, true);
-  }
-
-  setVisitsForService(data: any) {
-    if (data) {
-      this.serviceVisitsOptions = {
-        title: {
-          text: 'Number of visits over time'
-        },
-        xAxis: {
-          type: 'datetime',
-          dateTimeLabelFormats: { // don't display the dummy year
-            month: '%e. %b',
-            year: '%b'
-          },
-          title: {
-            text: 'Date'
-          }
-        },
-        yAxis: {
-          title: {
-            text: 'Number of visits'
-          }
-        },
-        series: [{
-          name: 'Visits over time',
-          color: '#036166',
-          data: data
-        }],
-        credits: {
-          enabled: false
-        }
-      };
-    }
-  }
-
-  setAddsToProjectForService(data: any) {
-    if (data) {
-      this.serviceAddsToProjectOptions = {
-        title: {
-          text: 'Number of adds to project over time'
-        },
-        xAxis: {
-          type: 'datetime',
-          dateTimeLabelFormats: { // don't display the dummy year
-            month: '%e. %b',
-            year: '%b'
-          },
-          title: {
-            text: 'Date'
-          }
-        },
-        yAxis: {
-          title: {
-            text: 'Number of adds to project'
-          }
-        },
-        series: [{
-          name: 'Adds to project over time',
-          color: '#C36000',
-          data: data
-        }],
-        credits: {
-          enabled: false
-        }
-      };
-    }
-  }
-
-  setCountriesForService(data: any) {
-    const places = this.resourceService.expandRegion(JSON.parse(JSON.stringify(data || [])), this.EU, this.WW);
-
-    this.serviceMapOptions = {
-      chart: {
-        // map: 'custom/europe',
-        map: mapWorld,
-        // borderWidth: 1
-      },
-      title: {
-        text: 'Countries serviced by ' + this.service.name
-      },
-      // subtitle: {
-      //     text: 'Demo of drawing all areas in the map, only highlighting partial data'
-      // },
-      legend: {
-        enabled: false
-      },
-      series: [{
-        type: 'map',
-        name: 'Country',
-        data: places.map(e => e.toLowerCase()).map(e => [e, 1]),
-        dataLabels: {
-          enabled: true,
-          color: '#FFFFFF',
-          formatter: function () {
-            if (this.point.value) {
-              return this.point.name;
-            }
-          }
-        },
-        tooltip: {
-          headerFormat: '',
-          pointFormat: '{point.name}'
-        }
-      }],
-      credits: {
-        enabled: false
+    this.resourceService.getServiceBundleById(this.service.id).subscribe(
+      res => { if (res!=null) this.resourceBundle = res },
+      err => {
+        this.errorMessage = 'An error occurred while retrieving the history of this service. ' + err.error;
       }
-    };
+    );
+  }
+
+  getViewsOverTime() {
+    const resolved = resolveUsage(this.usageSelection);
+    if (!resolved) {
+      return; // an incomplete custom range
+    }
+    const selection = this.usageSelection;
+    this.resourceService.getServiceUsage(this.service.id, resolved.range).subscribe(
+      usage => {
+        // ignore a slow response of a selection that is no longer current
+        if (selection !== this.usageSelection) {
+          return;
+        }
+        this.errorMessage = null;
+        this.views = usage?.usage_counts_views;
+        this.visits = usage?.usage_counts_unique_views;
+        this.serviceViewsOverTimeOptions = hasSeries(usage?.series)
+          ? viewsOverTimeChart('Views and visits of ' + this.service.name, usage.series, resolved.interval, resolved.range.end_date) : null;
+      },
+      err => {
+        this.errorMessage = usageErrorMessage('service', err);
+      }
+    );
+  }
+
+  onUsageSelectionChange(selection: UsageSelection) {
+    this.usageSelection = selection;
+    this.getViewsOverTime();
   }
 
   ngOnDestroy(): void {

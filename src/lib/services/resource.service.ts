@@ -19,6 +19,21 @@ import {Model} from "../../dynamic-catalogue/domain/dynamic-form-model";
 
 declare let UIkit: any;
 
+/** The optional range of a usage request; with `interval`, a series per period is returned (needs `start_date`). */
+export interface UsageRange {
+  start_date?: string; // YYYY-MM-DD, UTC
+  end_date?: string;
+  interval?: 'day' | 'week' | 'month' | 'year';
+}
+
+function usageParams(range?: UsageRange): HttpParams {
+  let params = new HttpParams();
+  if (range?.start_date) { params = params.set('start_date', range.start_date); }
+  if (range?.end_date) { params = params.set('end_date', range.end_date); }
+  if (range?.interval) { params = params.set('interval', range.interval); }
+  return params;
+}
+
 @Injectable()
 export class ResourceService {
 
@@ -160,28 +175,6 @@ export class ResourceService {
   }
 
   /** STATS **/
-  //TODO: enable when back transitions its API calls
-
-  // getVisitsForProvider(provider: string, period?: string) {
-  //   let params = new HttpParams();
-  //   if (period) {
-  //     params = params.append('by', period);
-  //     return this.http.get(this.base + `/stats/provider/visits/${provider}`, {params});
-  //   } else {
-  //     return this.http.get(this.base + `/stats/provider/visits/${provider}`);
-  //   }
-  // }
-
-  // getAddsToProjectForProvider(provider: string, period?: string) {
-  //   let params = new HttpParams();
-  //   if (period) {
-  //     params = params.append('by', period);
-  //     return this.http.get(this.base + `/stats/provider/addToProject/${provider}`, {params});
-  //   } else {
-  //     return this.http.get(this.base + `/stats/provider/addToProject/${provider}`);
-  //   }
-  // }
-
   getCategoriesPerServiceForProvider(provider?: string) {
     let params = new HttpParams();
     if (provider) {
@@ -212,33 +205,17 @@ export class ResourceService {
     }
   }
 
-  getVisitationPercentageForProvider(provider: string) {
-    return this.get('stats/provider/visitation', provider);
+  getProviderUsage(provider: string, range?: UsageRange) {
+    return this.http.get<any>(this.base + `/stats/provider/usage/${decodeURIComponent(provider)}`, {params: usageParams(range)});
   }
 
-  // getPlacesForProvider(provider: string) {
-  //   return this.getServicesOfferedByProvider(provider);
-  // }
+  getServiceUsage(service: string, range?: UsageRange) {
+    return this.http.get<{ [key: string]: any }>(this.base + `/stats/service/usage/${decodeURIComponent(service)}`, {params: usageParams(range)});
+  }
 
-  //TODO: enable when back transitions its API calls
-
-  // getVisitsForService(service: string, period?: string) {
-  //   let params = new HttpParams();
-  //   if (period) {
-  //     params = params.append('by', period);
-  //     return this.http.get(this.base + `/stats/service/visits/${service}`, {params});
-  //   }
-  //   return this.http.get(this.base + `/stats/service/visits/${service}`);
-  // }
-
-  // getAddToProjectForService(service: string, period?: string) {
-  //   let params = new HttpParams();
-  //   if (period) {
-  //     params = params.append('by', period);
-  //     return this.http.get(this.base + `/stats/service/addToProject/${service}`, {params});
-  //   }
-  //   return this.http.get(this.base + `/stats/service/addToProject/${service}`);
-  // }
+  getDatasourceUsage(datasource: string, range?: UsageRange) {
+    return this.http.get<{ [key: string]: any }>(this.base + `/stats/datasource/usage/${decodeURIComponent(datasource)}`, {params: usageParams(range)});
+  }
   /** STATS **/
 
   /** Indicators **/
@@ -246,22 +223,6 @@ export class ResourceService {
     return this.http.post(this.base + '/indicator', indicator, this.options);
   }
   /** Indicators **/
-
-  // groupServicesOfProviderPerPlace(id: string) {
-  //   return this.getServicesOfferedByProvider(id).subscribe(res => {
-  //     const servicesGroupedByPlace = {};
-  //     for (const service of res) {
-  //       for (const place of service.places) {
-  //         if (servicesGroupedByPlace[place]) {
-  //           servicesGroupedByPlace[place].push(res);
-  //         } else {
-  //           servicesGroupedByPlace[place] = [];
-  //         }
-  //       }
-  //     }
-  //     return servicesGroupedByPlace;
-  //   });
-  // }
 
   getProvidersNames(status?: string) {
     let params = new HttpParams();
