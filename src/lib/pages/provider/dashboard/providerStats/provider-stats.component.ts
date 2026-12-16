@@ -27,7 +27,6 @@ export class ProviderStatsComponent implements OnInit {
 
   catalogueId: string;
   providerId: string;
-  statisticPeriod: string;
   provider: Provider;
   providerBundle: ProviderBundle;
   public errorMessage: string;
@@ -39,9 +38,6 @@ export class ProviderStatsComponent implements OnInit {
   providerViewsOverTimeOptions: any = null;
   categoriesPerServiceForProvider: any = null;
   domainsPerServiceForProvider: any = null;
-  targetUsersPerServiceForProvider: any = null;
-  accessModesPerServiceForProvider: any = null;
-  accessTypesPerServiceForProvider: any = null;
   orderTypesPerServiceForProvider: any = null;
 
   Highcharts: typeof Highcharts = Highcharts;
@@ -58,13 +54,12 @@ export class ProviderStatsComponent implements OnInit {
 
   ngOnInit(): void {
     this.catalogueName = this.config.getProperty('catalogueName');
-    this.statisticPeriod = 'MONTH';
     this.providerId = this.route.parent.snapshot.paramMap.get('provider');
     this.catalogueId = this.route.parent.snapshot.paramMap.get('catalogueId');
     if (!isNullOrUndefined(this.providerId) && (this.providerId !== '')) {
       this.providerService.getServiceProviderBundleById(this.providerId).subscribe(bundle => {
         this.providerBundle = bundle;
-        this.getDataForProvider(this.statisticPeriod);
+        this.getDataForProvider();
       });
     } else {
       this.providerService.getMyProviders().subscribe(
@@ -72,7 +67,7 @@ export class ProviderStatsComponent implements OnInit {
           this.providerId = res[0].id;
           this.providerService.getServiceProviderBundleById(this.providerId).subscribe(bundle => {
             this.providerBundle = bundle;
-            this.getDataForProvider(this.statisticPeriod);
+            this.getDataForProvider();
           });
         },
         err => {
@@ -82,11 +77,9 @@ export class ProviderStatsComponent implements OnInit {
     }
   }
 
-  getDataForProvider(period: string, dontGetServices?: boolean) {
+  getDataForProvider() {
 
-    if (!dontGetServices) {
-      this.getUsage();
-    }
+    this.getUsage();
 
     /* bar charts */
     this.resourceService.getCategoriesPerServiceForProvider(this.providerId).subscribe(
@@ -172,11 +165,6 @@ export class ProviderStatsComponent implements OnInit {
   onUsageSelectionChange(selection: UsageSelection) {
     this.usageSelection = selection;
     this.getUsage();
-  }
-
-  onPeriodChange(event) {
-    this.statisticPeriod = event.target.value;
-    this.getDataForProvider(this.statisticPeriod, true);
   }
 
   setCategoriesPerServiceForProvider(categories: string[], data: number[]) {
@@ -271,143 +259,8 @@ export class ProviderStatsComponent implements OnInit {
     };
   }
 
-  setTargetUsersPerServiceForProvider(categories: string[], data: number[]) {
-    this.targetUsersPerServiceForProvider = {
-      chart: {
-        type: 'bar',
-        height: (3 / 4 * 100) + '%' // 3:4 ratio
-      },
-      title: {
-        text: environment.serviceORresource + ' distribution in target users'
-      },
-      xAxis: {
-        categories: categories,
-        title: {
-          text: ''
-        }
-      },
-      series: [{
-        name: 'Target users',
-        color: '#80116d',
-        data: data
-      }],
-      yAxis: {
-        min: 0,
-        title: {
-          text: 'Number of services'
-        },
-        labels: {
-          overflow: 'justify',
-          display: 'none'
-        }
-      },
-      tooltip: {
-        valueSuffix: ' services'
-      },
-      plotOptions: {
-        bar: {
-          dataLabels: {
-            enabled: true
-          }
-        }
-      },
-      credits: {
-        enabled: false
-      }
-    };
-  }
 
-  setAccessModesPerServiceForProvider(categories: string[], data: number[]) {
-    this.accessModesPerServiceForProvider = {
-      chart: {
-        type: 'bar',
-        height: (3 / 4 * 100) + '%' // 3:4 ratio
-      },
-      title: {
-        text: environment.serviceORresource + ' distribution in access modes'
-      },
-      xAxis: {
-        categories: categories,
-        title: {
-          text: ''
-        }
-      },
-      series: [{
-        name: 'Access modes',
-        color: '#de882d',
-        data: data
-      }],
-      yAxis: {
-        min: 0,
-        title: {
-          text: 'Number of services'
-        },
-        labels: {
-          overflow: 'justify',
-          display: 'none'
-        }
-      },
-      tooltip: {
-        valueSuffix: ' services'
-      },
-      plotOptions: {
-        bar: {
-          dataLabels: {
-            enabled: true
-          }
-        }
-      },
-      credits: {
-        enabled: false
-      }
-    };
-  }
 
-  setAccessTypesPerServiceForProvider(categories: string[], data: number[]) {
-    this.accessTypesPerServiceForProvider = {
-      chart: {
-        type: 'bar',
-        height: (3 / 4 * 100) + '%' // 3:4 ratio
-      },
-      title: {
-        text: environment.serviceORresource + ' distribution in access types'
-      },
-      xAxis: {
-        categories: categories,
-        title: {
-          text: ''
-        }
-      },
-      series: [{
-        name: 'Access types',
-        color: '#db510b',
-        data: data
-      }],
-      yAxis: {
-        min: 0,
-        title: {
-          text: 'Number of services'
-        },
-        labels: {
-          overflow: 'justify',
-          display: 'none'
-        }
-      },
-      tooltip: {
-        valueSuffix: ' services'
-      },
-      plotOptions: {
-        bar: {
-          dataLabels: {
-            enabled: true
-          }
-        }
-      },
-      credits: {
-        enabled: false
-      }
-    };
-  }
 
   setOrderTypesPerServiceForProvider(categories: string[], data: number[]) {
     this.orderTypesPerServiceForProvider = {

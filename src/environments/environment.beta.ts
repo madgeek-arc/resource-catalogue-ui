@@ -4,7 +4,6 @@ export const environment = {
   API_ENDPOINT: '/api',
   API_LOGIN: '/api/oauth2/authorization/eosc',
   API_LOGOUT: '/api/logout',
-  STATS_ENDPOINT: 'https://beta.eosc-portal.eu/stats-api/',
   serviceORresource: 'Service',
   hasUserConsent: true,
   privacyPolicyURL: 'assets/files/Privacy Policy – EOSC Innovation Sandbox -Service Catalogue.pdf',
