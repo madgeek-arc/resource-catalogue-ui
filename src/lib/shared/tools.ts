@@ -1,3 +1,5 @@
+declare let UIkit: any;
+
 export function isNullOrUndefined(value: any) {
   return value === null || value === undefined;
 }
@@ -16,4 +18,14 @@ export function buildHttpErrorMessage(err: any, prefix: string = 'Something went
   }
   const detail = err?.error?.detail;
   return detail ? `${prefix}: ${detail}` : 'Something went bad. Please check your input and try again.';
+}
+
+/**
+ * Destroys the UIkit modals with the given ids and removes them from the DOM. Call it from ngOnDestroy.
+ *
+ * UIkit moves a modal to <body> the first time it is shown, out of reach of Angular's view teardown. A modal
+ * left behind shares its id with the one of the next form, which then opens the dead one (its buttons do nothing).
+ */
+export function destroyModals(...ids: string[]): void {
+  ids.forEach(id => document.querySelectorAll(`[id="${id}"]`).forEach(el => UIkit.modal(el)?.$destroy(true)));
 }

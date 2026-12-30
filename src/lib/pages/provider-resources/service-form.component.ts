@@ -18,7 +18,7 @@ import {SurveyComponent} from "../../../dynamic-catalogue/pages/dynamic-form/sur
 import {DeduplicationService, SimilarResource} from '../../services/deduplication.service';
 import {Model} from "../../../dynamic-catalogue/domain/dynamic-form-model";
 import {SuggestionConfig, SuggestionService, SuggestionState} from "../../services/suggestion.service";
-import {buildHttpErrorMessage} from '../../shared/tools';
+import {buildHttpErrorMessage, destroyModals} from '../../shared/tools';
 
 declare let UIkit: any;
 
@@ -449,7 +449,7 @@ export class ServiceFormComponent implements OnInit, OnDestroy {
     // UIkit moves modal elements to <body> on init; destroying it here (rather than
     // waiting for Angular's async view teardown) prevents it from briefly lingering
     // in the DOM when navigating straight to another form of the same resource type.
-    UIkit.modal('#' + this.suggestionModalId)?.$destroy(true);
+    destroyModals(this.suggestionModalId, 'commentModal', 'dupWarningModal');
   }
 
   onCheckboxChange(event: any, fieldName: string, type: 'checkbox' | 'radio') {

@@ -15,7 +15,7 @@ import {ConfigService} from "../../services/config.service";
 import {pidHandler} from "../../shared/pid-handler/pid-handler.service";
 import {DeduplicationService, SimilarResource} from "../../services/deduplication.service";
 import {SuggestionConfig, SuggestionService, SuggestionState} from "../../services/suggestion.service";
-import {buildHttpErrorMessage} from '../../shared/tools';
+import {buildHttpErrorMessage, destroyModals} from '../../shared/tools';
 
 declare let UIkit: any;
 
@@ -298,7 +298,7 @@ export class DatasourceFormComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    UIkit.modal('#' + this.suggestionModalId)?.$destroy(true);
+    destroyModals(this.suggestionModalId, 'dupWarningModal');
   }
 
   onCheckboxChange(event: any, fieldName: string, type: 'checkbox' | 'radio') {

@@ -17,7 +17,7 @@ import {FormControlService} from "../../../dynamic-catalogue/services/form-contr
 import {DeployableServiceService} from "../../services/deployable-service.service";
 import {DeduplicationService, SimilarResource} from "../../services/deduplication.service";
 import {SuggestionConfig, SuggestionService, SuggestionState} from "../../services/suggestion.service";
-import {buildHttpErrorMessage} from '../../shared/tools';
+import {buildHttpErrorMessage, destroyModals} from '../../shared/tools';
 
 declare let UIkit: any;
 
@@ -309,7 +309,7 @@ export class DeployableServiceForm implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    UIkit.modal('#' + this.suggestionModalId)?.$destroy(true);
+    destroyModals(this.suggestionModalId, 'commentModal', 'dupWarningModal');
   }
 
   onCheckboxChange(event: any, fieldName: string, type: 'checkbox' | 'radio') {
