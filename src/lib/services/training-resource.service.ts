@@ -127,23 +127,6 @@ export class TrainingResourceService {
 
   /** STATS **/
 
-  getVisitsForService(service: string, period?: string) {
-    let params = new HttpParams();
-    if (period) {
-      params = params.append('by', period);
-      return this.http.get(this.base + `/stats/trainingResource/visits/${service}`, {params});
-    }
-    return this.http.get(this.base + `/stats/trainingResource/visits/${service}`);
-  }
-
-  getAddToProjectForService(service: string, period?: string) {
-    let params = new HttpParams();
-    if (period) {
-      params = params.append('by', period);
-      return this.http.get(this.base + `/stats/trainingResource/addToProject/${service}`, {params});
-    }
-    return this.http.get(this.base + `/stats/trainingResource/addToProject/${service}`);
-  }
   /** STATS **/
 
   getProvidersNames(status?: string) {
@@ -210,7 +193,7 @@ export class TrainingResourceService {
     // } else {
     //   params = params.append('catalogue_id', 'all');
     // }
-    return this.http.get<TrainingResourceBundle>(this.base + `/trainingResource/adminPage/all`, {params});
+    return this.http.get<TrainingResourceBundle>(this.base + `/trainingResource/bundle/all`, {params});
   }
 
   getRandomResources(quantity: string) {

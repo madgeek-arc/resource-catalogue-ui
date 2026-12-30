@@ -1,4 +1,4 @@
-import {Component, isDevMode, OnInit, ViewChild} from '@angular/core';
+import {Component, isDevMode, OnInit, ViewChild, OnDestroy} from '@angular/core';
 import {UntypedFormArray, UntypedFormBuilder, FormControl, UntypedFormGroup, Validators} from '@angular/forms';
 import {AuthenticationService} from '../../services/authentication.service';
 import {ServiceProviderService} from '../../services/service-provider.service';
@@ -13,6 +13,7 @@ import {SurveyComponent} from "../../../dynamic-catalogue/pages/dynamic-form/sur
 import {Model} from "../../../dynamic-catalogue/domain/dynamic-form-model";
 import {FormControlService} from "../../../dynamic-catalogue/services/form-control.service";
 import {DeduplicationService, SimilarResource} from '../../services/deduplication.service';
+import {buildHttpErrorMessage, destroyModals} from '../../shared/tools';
 
 declare let UIkit: any;
 
@@ -21,7 +22,7 @@ declare let UIkit: any;
     templateUrl: './guidelines-form.component.html',
     standalone: false
 })
-export class GuidelinesFormComponent implements OnInit {
+export class GuidelinesFormComponent implements OnInit, OnDestroy {
   @ViewChild(SurveyComponent) child: SurveyComponent
   model: Model = null;
   payloadAnswer: object = null;
@@ -57,7 +58,11 @@ export class GuidelinesFormComponent implements OnInit {
     this.providerId = this.route.snapshot.paramMap.get('providerId');
     this.serviceProviderService.getFormModelById('m-b-guidelines').subscribe(
       res => this.model = res,
-      err => console.log(err),
+      err => {
+        console.log(err);
+        this.showLoader = false;
+        this.errorMessage = 'Could not load the form. Please try again later.';
+      },
       ()=>{
         if (!this.editMode) { //prefill field(s)
           this.payloadAnswer = {
@@ -98,10 +103,7 @@ export class GuidelinesFormComponent implements OnInit {
       res => {},
       err => {
         this.showLoader = false;
-                this.errorMessage =
-          (err?.status >= 500 && err?.status < 600)
-            ? `Something went wrong. If the issue persists, please contact support and provide the following error code: ${err?.error?.traceId}`
-            : `Something went bad, server responded: ${err?.error?.detail}`;
+                this.errorMessage = buildHttpErrorMessage(err);
       },
       () => {
         this.showLoader = false;
@@ -192,4 +194,9 @@ export class GuidelinesFormComponent implements OnInit {
 
   protected readonly environment = environment;
   protected readonly isDevMode = isDevMode;
+
+  ngOnDestroy() {
+    destroyModals('dupWarningModal');
+  }
+
 }

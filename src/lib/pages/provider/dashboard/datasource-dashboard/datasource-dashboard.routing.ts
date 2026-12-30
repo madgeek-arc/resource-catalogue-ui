@@ -3,6 +3,7 @@ import {RouterModule, Routes} from '@angular/router';
 import {CanActivateViaAuthGuard} from '../../../../services/can-activate-auth-guard.service';
 import {DatasourceHistoryComponent} from './datasource-history.component';
 import {DatasourceFullHistoryComponent} from './datasource-full-history.component';
+import {DatasourceStatsComponent} from './datasource-stats.component';
 import {DatasourceDashboardComponent} from './datasource-dashboard.component';
 import {
   ResourceGuidelinesFormComponent
@@ -25,6 +26,10 @@ const datasourceDashboardRoutes: Routes = [
         // data: {
         //   breadcrumb: 'Statistics'
         // }
+      },
+      {
+        path: 'stats',
+        component: DatasourceStatsComponent
       },
       {
         path: 'history',

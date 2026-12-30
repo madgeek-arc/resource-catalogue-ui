@@ -35,7 +35,7 @@
         </div>
       }
       @if (ready) {
-        <div class="uk-grid-small uk-margin-top" uk-grid>
+        <div class="uk-grid-medium uk-margin-top" uk-grid>
           @for (template of templates; track template; let i = $index) {
             <div [ngClass]="{'uk-width-1-1': templates.length === 1, 'uk-width-1-2@m': templates.length > 1}">
                 <pre *ngIf="this.isDevMode()">{{ formModels[template.id]?.id | json }}</pre>
@@ -52,16 +52,21 @@
                       <p>{{ saveMessage }}</p>
                     </div>
                   }
-                <app-survey #survey
+                <app-survey #survey class="configuration-template-card"
                   [payload]="answersByTemplateId[template.id]"
                   [model]="formModels[template.id]"
                   [tabsHeader]=""
                   (submitForm)="saveForm($event, template.id)">
-                  <div class="uk-grid form-top-section">
-                    <h5 class="uk-width-1-1 uk-margin-bottom">{{ formModels[template.id].name }}</h5>
-                    <p class="uk-margin-bottom" [innerHTML]="formModels[template.id].notice"></p>
-                  </div>
+                  <h5 class="form-top-section">{{ formModels[template.id].name }}</h5>
+                  <div class="form-notice-section" [innerHTML]="formModels[template.id].notice"></div>
                   <div class="form-action-bar titleAndActionsBar uk-flex uk-flex-right justify-content-end">
+                    @if (systemFieldsByTemplateId[template.id]?.id) {
+                      <button class="uk-button uk-button-danger"
+                              type="button"
+                              (click)="confirmDelete(template.id)">
+                        Delete
+                      </button>
+                    }
                     <button class="uk-button uk-button-secondary uk-margin-left"
                             type="button"
                             (click)="survey.parentSubmit()">

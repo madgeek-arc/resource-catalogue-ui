@@ -1,5 +1,7 @@
 import {CommonModule} from '@angular/common';
 import {NgModule} from '@angular/core';
+import {UsageRangePickerComponent} from './usage-range-picker.component';
+import {UsageTilesComponent} from './usage-tiles.component';
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {SharedModule} from '../../../shared/shared.module';
 import {ProviderDashboardRouting} from './provider-dashboard.routing';
@@ -32,6 +34,8 @@ import {CataloguesComponent} from "./catalogues/catalogues.component";
     ReusableComponentsModule,
     HighchartsChartModule,
     ProviderInfoComponent,
+    UsageRangePickerComponent,
+    UsageTilesComponent,
     // MarkdownModule.forChild(),
 
   ],

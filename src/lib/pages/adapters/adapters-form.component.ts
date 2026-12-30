@@ -1,5 +1,5 @@
 import {UntypedFormBuilder, UntypedFormGroup, FormGroup} from '@angular/forms';
-import {Component, Injector, OnInit, ViewChild, isDevMode} from '@angular/core';
+import {Component, Injector, OnInit, ViewChild, isDevMode, OnDestroy} from '@angular/core';
 import {AuthenticationService} from '../../services/authentication.service';
 import {NavigationService} from '../../services/navigation.service';
 import {ResourceService} from '../../services/resource.service';
@@ -14,6 +14,7 @@ import {SurveyComponent} from "../../../dynamic-catalogue/pages/dynamic-form/sur
 import {AdaptersService} from "../../services/adapters.service";
 import {pidHandler} from "../../shared/pid-handler/pid-handler.service";
 import {DeduplicationService, SimilarResource} from '../../services/deduplication.service';
+import {buildHttpErrorMessage, destroyModals} from '../../shared/tools';
 
 declare let UIkit: any;
 
@@ -23,7 +24,7 @@ declare let UIkit: any;
     providers: [FormControlService],
     standalone: false
 })
-export class AdaptersFormComponent implements OnInit {
+export class AdaptersFormComponent implements OnInit, OnDestroy {
   @ViewChild(SurveyComponent) child: SurveyComponent
   model: Model = null;
   payloadAnswer: object = null;
@@ -94,10 +95,7 @@ export class AdaptersFormComponent implements OnInit {
         this.showLoader = false;
         window.scrollTo(0, 0);
         console.log(err);
-        this.errorMessage =
-          (err?.status >= 500 && err?.status < 600)
-            ? `Something went wrong. If the issue persists, please contact support and provide the following error code: ${err?.error?.traceId}`
-            : `Something went bad, server responded: ${err?.error?.detail}`;
+        this.errorMessage = buildHttpErrorMessage(err);
       }
     );
   }
@@ -186,4 +184,9 @@ export class AdaptersFormComponent implements OnInit {
   }
 
   copy = window.navigator.clipboard.writeText.bind(window.navigator.clipboard);
+
+  ngOnDestroy() {
+    destroyModals('dupWarningModal');
+  }
+
 }

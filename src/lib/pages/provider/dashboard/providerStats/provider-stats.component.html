@@ -23,95 +23,50 @@
 
       <ul class="uk-visible@m uk-tab uk-tab-large uk-margin-medium-top" data-uk-tab="{connect:'#terminology_tabbed',animation: 'slide-bottom'}">
         <li class="uk-active" aria-expanded="true"><a>User engagement</a></li>
-        <li aria-expanded="false"><a>Geographical distribution of {{serviceORresource | lowercase}}s</a></li>
         <li aria-expanded="false"><a>Distribution of {{serviceORresource | lowercase}}s per {{serviceORresource | lowercase}} attribute</a></li>
       </ul>
 
       <ul id="terminology_tabbed" class="uk-switcher">
         <li aria-hidden="false" class="uk-active" style="animation-duration: 200ms;">
 
-          <div class="uk-grid">
-            <div class="uk-width-4-5"></div>
-            <div class="uk-width-1-5 ">
-              <select class="uk-select uk-width-3-5" title="Change the interval of the displayed statistics"
-                (change)="onPeriodChange($event)">
-                <option value="DAY">Daily</option>
-                <option value="WEEK">Weekly</option>
-                <option value="MONTH" selected>Monthly</option>
-                <option value="YEAR">Yearly</option>
-              </select>
-              <span class="uk-padding-small uk-padding-remove-vertical uk-padding-remove-right">report</span>
-            </div>
+          <app-usage-range-picker [selection]="usageSelection" (selectionChange)="onUsageSelectionChange($event)"></app-usage-range-picker>
+
+          <div class="uk-margin-medium-top">
+            <app-usage-tiles [views]="views" [visits]="visits" subject="organisation"></app-usage-tiles>
           </div>
 
-          <div class="uk-grid uk-child-width-1-2@m uk-child-width-1-2@l uk-margin-remove-top">
-
-            <div>
-              <div class="uk-card">
-                @if (catalogueName==='EOSC') {
-                  <div class="uk-card-body">
-                    @if (providerAddsToProjectOptions) {
-                      <highcharts-chart
-                        [Highcharts]="Highcharts"
-                        [options]="providerAddsToProjectOptions"
-                        style="width: 100%; height: auto; display: block;">
-                      </highcharts-chart>
-                    }
-                  </div>
-                }
-              </div>
-            </div>
-
-            <div>
+          <div class="uk-margin-medium-top">
+            @if (providerViewsOverTimeOptions) {
               <div class="uk-card">
                 <div class="uk-card-body">
-                  @if (providerVisitsOptions) {
-                    <highcharts-chart
-                      [Highcharts]="Highcharts"
-                      [options]="providerVisitsOptions"
-                      style="width: 100%; height: auto; display: block;">
-                    </highcharts-chart>
-                  }
+                  <highcharts-chart
+                    [Highcharts]="Highcharts"
+                    [options]="providerViewsOverTimeOptions"
+                    style="width: 100%; height: auto; display: block;">
+                  </highcharts-chart>
+                </div>
+              </div>
+            } @else {
+              <div class="uk-text-muted">No views over time are available for this organisation in the selected range.</div>
+            }
+          </div>
+
+          @if (providerViewsPerServiceOptions) {
+            <div class="uk-margin-medium-top">
+              <div class="uk-card">
+                <div class="uk-card-body">
+                  <highcharts-chart
+                    [Highcharts]="Highcharts"
+                    [options]="providerViewsPerServiceOptions"
+                    style="width: 100%; height: auto; display: block;">
+                  </highcharts-chart>
                 </div>
               </div>
             </div>
-
-          </div>
-
-        </li>
-        <li aria-hidden="true" style="animation-duration: 200ms;">
-
-          <div class="uk-grid uk-margin-remove-top">
-            <div class="uk-width-1-1 uk-card">
-              <div class="uk-card-body uk-padding-remove-top">
-                @if (mapDistributionOfServicesOptions) {
-                  <highcharts-chart
-                    [Highcharts]="Highcharts"
-                    [constructorType]="chartConstructor"
-                    [options]="mapDistributionOfServicesOptions"
-                    style="width: 100%; height: auto; display: block;">
-                  </highcharts-chart>
-                }
-              </div>
-            </div>
-          </div>
+          }
 
         </li>
         <li aria-hidden="true" style="animation-duration: 200ms;">
-
-          <div class="uk-grid">
-            <div class="uk-width-4-5"></div>
-            <div class="uk-width-1-5 ">
-              <select class="uk-select uk-width-3-5" title="Change the interval of the displayed statistics"
-                (change)="onPeriodChange($event)">
-                <option value="DAY" selected>Daily</option>
-                <option value="WEEK">Weekly</option>
-                <option value="MONTH">Monthly</option>
-                <option value="YEAR">Yearly</option>
-              </select>
-              <span class="uk-padding-small uk-padding-remove-vertical uk-padding-remove-right">report</span>
-            </div>
-          </div>
 
           <div class="uk-grid uk-child-width-1-2@m uk-child-width-1-2@l uk-margin-remove-top">
 
@@ -144,45 +99,6 @@
             <div>
               <div class="uk-card">
                 <div class="uk-card-body">
-                  @if (targetUsersPerServiceForProvider) {
-                    <highcharts-chart [Highcharts]="Highcharts"
-                      [options]="targetUsersPerServiceForProvider"
-                      style="width: 100%; height: auto; display: block;">
-                    </highcharts-chart>
-                  }
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <div class="uk-card">
-                <div class="uk-card-body">
-                  @if (accessTypesPerServiceForProvider) {
-                    <highcharts-chart [Highcharts]="Highcharts"
-                      [options]="accessTypesPerServiceForProvider"
-                      style="width: 100%; height: auto; display: block;">
-                    </highcharts-chart>
-                  }
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <div class="uk-card">
-                <div class="uk-card-body">
-                  @if (accessModesPerServiceForProvider) {
-                    <highcharts-chart [Highcharts]="Highcharts"
-                      [options]="accessModesPerServiceForProvider"
-                      style="width: 100%; display: block;">
-                    </highcharts-chart>
-                  }
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <div class="uk-card">
-                <div class="uk-card-body">
                   @if (orderTypesPerServiceForProvider) {
                     <highcharts-chart [Highcharts]="Highcharts"
                       [options]="orderTypesPerServiceForProvider"
@@ -197,131 +113,7 @@
         </li>
       </ul>
 
-<!--      <ul class="uk-tab-left uk-tab" uk-tab>
-<li class="uk-active"><a href="#">User engagement</a>
-<div class="uk-grid uk-child-width-1-2@m uk-child-width-1-2@l">
-
-  <div>
-    <div class="uk-card">
-      <div class="uk-card-body" *ngIf="catalogueName==='CatRIS'">
-        <highcharts-chart [Highcharts]="Highcharts" [options]="providerFavouritesOptions" style="width: 100%; display: block;"></highcharts-chart>
-      </div>
-      <div class="uk-card-body" *ngIf="catalogueName==='EOSC'">
-        <highcharts-chart [Highcharts]="Highcharts" [options]="providerAddsToProjectOptions" style="width: 100%; display: block;"></highcharts-chart>
-      </div>
-    </div>
-  </div>
-
-  <div>
-    <div class="uk-card">
-      <div class="uk-card-body">
-        <highcharts-chart [Highcharts]="Highcharts" [options]="providerVisitsOptions" style="width: 100%; display: block;"></highcharts-chart>
-      </div>
-    </div>
-  </div>
-
-  &lt;!&ndash;        <div *ngIf="catalogueName==='EOSC'">&ndash;&gt;
-  &lt;!&ndash;          <div class="uk-card">&ndash;&gt;
-  &lt;!&ndash;            <div class="uk-card-body">&ndash;&gt;
-  &lt;!&ndash;              <highcharts-chart [Highcharts]="Highcharts" [options]="providerOrdersOptions" style="width: 100%; display: block;"></highcharts-chart>&ndash;&gt;
-&lt;!&ndash;            </div>&ndash;&gt;
-&lt;!&ndash;          </div>&ndash;&gt;
-&lt;!&ndash;        </div>&ndash;&gt;
-
-</div>
-</li>
-
-<li><a href="#">Geographical distribution of {{serviceORresource | lowercase}}s</a>
-<div class="uk-grid">
-  <div class="uk-width-1-1 uk-card">
-    <div class="uk-card-body">
-      <highcharts-chart [Highcharts]="Highcharts" type="Map" [options]="mapDistributionOfServicesOptions" style="width: 100%; display: block;">
-        <series (click)="onMapSeriesClick($event)">
-        </series>
-      </highcharts-chart>
-    </div>
-  </div>
-</div>
-</li>
-
-<li><a href="#">Distribution of {{serviceORresource | lowercase}}s per {{serviceORresource | lowercase}} attribute</a>
-<div class="uk-grid uk-child-width-1-2@m uk-child-width-1-2@l">
-
-  <div>
-    <div class="uk-card">
-      <div class="uk-card-body">
-        <highcharts-chart [Highcharts]="Highcharts" [options]="categoriesPerServiceForProvider" style="width: 100%; display: block;"></highcharts-chart>
-      </div>
-    </div>
-  </div>
-
-  <div>
-    <div class="uk-card">
-      <div class="uk-card-body">
-        <chart [options]="domainsPerServiceForProvider" style="width: 100%; display: block;"></chart>
-      </div>
-    </div>
-  </div>
-
-  <div>
-    <div class="uk-card">
-      <div class="uk-card-body">
-        <highcharts-chart [Highcharts]="Highcharts" [options]="targetUsersPerServiceForProvider" style="width: 100%; display: block;"></highcharts-chart>
-      </div>
-    </div>
-  </div>
-
-  <div>
-    <div class="uk-card">
-      <div class="uk-card-body">
-        <highcharts-chart [Highcharts]="Highcharts" [options]="accessTypesPerServiceForProvider" style="width: 100%; display: block;"></highcharts-chart>
-      </div>
-    </div>
-  </div>
-
-  <div>
-    <div class="uk-card">
-      <div class="uk-card-body">
-        <highcharts-chart [Highcharts]="Highcharts" [options]="accessModesPerServiceForProvider" style="width: 100%; display: block;"></highcharts-chart>
-      </div>
-    </div>
-  </div>
-
-  <div>
-    <div class="uk-card">
-      <div class="uk-card-body">
-        <highcharts-chart [Highcharts]="Highcharts" [options]="orderTypesPerServiceForProvider" style="width: 100%; display: block;"></highcharts-chart>
-      </div>
-    </div>
-  </div>
-
-</div>
-</li>
-</ul>-->
 
 </div>
 </div>
 </div>
-
-
-
-<div id="servicesPerCountryModal" uk-modal>
-
-  <div class="uk-modal-dialog uk-modal-body uk-margin-auto-vertical">
-    <h3>{{selectedCountryName}}</h3>
-
-    <p>Services offered in country: </p>
-
-    @for (service of selectedCountryServices; track service) {
-      <div>
-        <a (click)="visitSelectedServicePage(service.id)">{{service.name}}</a>
-      </div>
-    }
-    <!--<ul>-->
-    <!--<li *ngFor="let service of selectedCountryServices">-->
-    <!--<a [routerLink]="['/service/' + service.id]">{{service.name}}</a>-->
-  <!--</li>-->
-<!--</ul>-->
-</div>
-</div>
-

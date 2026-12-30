@@ -2,8 +2,6 @@ import {NgModule} from '@angular/core';
 import {RouterModule, Routes} from '@angular/router';
 import {CommonModule} from '@angular/common';
 import {CanActivateViaAuthGuard} from '../lib/services/can-activate-auth-guard.service';
-import {ProvidersStatsComponent} from '../lib/pages/stats/providers-stats.component';
-import {ResourcesStatsComponent} from '../lib/pages/stats/resources-stats.component';
 import {ForbiddenPageComponent} from '../lib/shared/forbidden-page/forbidden-page.component';
 import {NotFoundPageComponent} from '../lib/shared/not-found-page/not-found-page.component';
 import {DevelopersComponent} from '../lib/pages/support/developers/developers.component';
@@ -32,24 +30,6 @@ const appRoutes: Routes = [
     canActivate: [CanActivateViaAuthGuard],
     data: {
       breadcrumb: 'Become A Provider'
-    }
-  },
-  {
-    path: 'stats/providers',
-    component: ProvidersStatsComponent,
-    canActivate: [CanActivateViaAuthGuard],
-    pathMatch: 'full',
-    data: {
-      breadcrumb: 'Providers Statistics'
-    }
-  },
-  {
-    path: 'stats/resources',
-    component: ResourcesStatsComponent,
-    canActivate: [CanActivateViaAuthGuard],
-    pathMatch: 'full',
-    data: {
-      breadcrumb: 'Resources Statistics'
     }
   },
   {
